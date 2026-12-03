@@ -53,4 +53,4 @@ canvasEngine = canvasEngine.replace("reducedTransparency = 0, increasedContrast 
 canvasEngine = canvasEngine.replace("{dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast}",
   "{dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast, liquidStrength, centerBlur, edgeThickness, shine, variant}");
 await writeFile(canvasEnginePath, canvasEngine);
-\nconsole.log('LiquidGlass patch applied: shared shader optics, adjustable iOS-style controls, and subtle inner softness.');
+console.log('LiquidGlass patch applied: shared shader optics, adjustable iOS-style controls, and subtle inner softness.');
