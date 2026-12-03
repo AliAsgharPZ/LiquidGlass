@@ -26,6 +26,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Apply demo material optics refinements
+        run: node scripts/patch-upstream.mjs
       - name: Vendor production Skia adapter
         run: npm --prefix upstream/ports/npm run vendor
       - name: Install dependencies
