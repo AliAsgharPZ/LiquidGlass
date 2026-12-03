@@ -3,163 +3,135 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#dce4ef">
-<title>Phone · Liquid Glass</title>
+<meta name="theme-color" content="#11142a">
+<title>Liquid Glass — Optics Lab</title>
 <style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Helvetica,Arial,sans-serif;color:#111;background:#dce4ef;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}button,input{font:inherit}button{cursor:pointer}
-#scene{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden;isolation:isolate;background:#dce4ef}
-#wallpaper{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.phone{position:relative;z-index:1;width:min(100%,430px);height:100%;height:100dvh;margin:0 auto;overflow:hidden}
-.status{height:59px;padding:13px 27px 0;display:flex;align-items:flex-start;justify-content:space-between;font-size:15px;font-weight:650;letter-spacing:-.02em;color:#151923}
-.status-right{display:flex;align-items:center;gap:6px}.status-right svg{display:block}
-.dynamic-island{position:absolute;z-index:5;top:10px;left:50%;transform:translateX(-50%);height:27px;width:94px;border-radius:20px;background:#08090d;box-shadow:0 1px 3px #0005}
-.topbar{height:74px;padding:9px 22px 0;display:flex;align-items:flex-start;justify-content:space-between}
-.topbar h1{font-size:36px;line-height:1.08;letter-spacing:-.055em;font-weight:750;margin:0;color:#101522}
-.action{border:0;background:transparent;color:#087cf5;font-size:16px;font-weight:500;padding:9px 0}
-.segment-wrap{display:flex;justify-content:center;padding:0 22px 14px}
-.segment{height:34px;width:190px;padding:3px;display:flex;border-radius:11px;background:#ffffff75;border:1px solid #ffffff85;box-shadow:0 2px 9px #34435b12}
-.segment button{border:0;background:transparent;border-radius:8px;flex:1;color:#586273;font-size:13px;font-weight:550}
-.segment button.active{background:#fff;color:#152033;box-shadow:0 1px 4px #17243b24}
-.search-wrap{padding:0 16px 13px}
-.search-glass{display:flex;width:100%;height:43px;align-items:center;gap:9px;padding:0 14px;border-radius:14px;overflow:hidden;color:#69758a}
-.search-glass input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#192335;font-size:16px}
-.search-glass input::placeholder{color:#66758a}
-.list-area{height:calc(100% - 59px - 74px - 48px - 56px - 112px);overflow:auto;padding:0 16px 28px;scrollbar-width:none}
-.list-area::-webkit-scrollbar{display:none}
-.section-label{font-size:12px;line-height:1.2;font-weight:700;letter-spacing:.075em;text-transform:uppercase;color:#59677c;padding:11px 8px 8px}
-.list-card{border-radius:18px;background:#ffffffd9;border:1px solid #ffffffd9;box-shadow:0 8px 28px #24344c12;overflow:hidden}
-.person{min-height:70px;display:flex;align-items:center;padding:10px 14px;gap:12px;position:relative}
-.person+.person:before{content:"";position:absolute;top:0;left:70px;right:0;height:1px;background:#8b9bb52b}
-.avatar{width:43px;height:43px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:650;letter-spacing:-.03em;box-shadow:inset 0 1px 2px #ffffff55}
-.person-copy{min-width:0;flex:1}.person-name{font-size:16px;line-height:1.2;font-weight:620;letter-spacing:-.025em;color:#182234}
-.person-detail{font-size:12px;color:#778398;margin-top:4px}.person-time{font-size:12px;color:#8b95a6;align-self:flex-start;padding-top:3px}
-.chevron{color:#aab3c1;font-size:22px;line-height:1;padding-left:3px}
-.missed .person-name,.missed .person-detail{color:#f04452}
-.empty-state{padding:40px 20px;text-align:center;color:#7a8698;font-size:14px}
-.tabbar{position:absolute;z-index:4;left:12px;right:12px;bottom:max(9px,env(safe-area-inset-bottom));height:76px;display:flex;align-items:center;justify-content:space-around;gap:2px;padding:6px 6px 5px;border-radius:26px;overflow:hidden}
-.tab{min-width:0;flex:1;height:62px;border:0;background:transparent;color:#66748a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:18px;position:relative;z-index:1}
-.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab span{font-size:10px;font-weight:560;letter-spacing:-.01em}.tab.active{color:#087cf5}
-.tab.active:before{content:"";position:absolute;inset:0;border-radius:16px;background:#ffffff52;z-index:-1}
-.keypad{display:none;padding:0 22px 112px;height:calc(100% - 133px);flex-direction:column;align-items:center;justify-content:center}
-.number-display{height:65px;font-size:38px;font-weight:300;letter-spacing:.04em;color:#1c2739}
-.key-grid{width:min(100%,310px);display:grid;grid-template-columns:repeat(3,1fr);gap:13px 20px}
-.digit{height:68px;width:68px;justify-self:center;border:1px solid #ffffffa8;border-radius:50%;background:#ffffff80;box-shadow:0 5px 16px #2e405b12;color:#1a2638;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;font-weight:400;line-height:1}
-.digit small{font-size:8px;font-weight:650;letter-spacing:.15em;margin-top:4px;color:#6b778a}
-.call-button{margin-top:17px;width:58px;height:58px;border:0;border-radius:50%;background:#26c56e;color:white;display:grid;place-items:center;box-shadow:0 7px 20px #26c56e55}
-#glass-status{position:absolute;z-index:8;top:62px;right:15px;font:9px/1.3 ui-monospace,monospace;letter-spacing:.035em;color:#5d6b7e;pointer-events:none}
-#glass-status.ok{color:#087d62}#glass-status.bad{color:#c73542}
-@media(min-width:560px){#scene{display:grid;place-items:center;background:#cbd5e3}.phone{height:min(900px,100dvh);border-radius:34px;box-shadow:0 20px 70px #26364c30}}
-@media(max-height:700px){.status{height:48px}.topbar{height:65px}.list-area{height:calc(100% - 48px - 65px - 48px - 56px - 95px)}.person{min-height:61px}.avatar{width:39px;height:39px}.tabbar{height:68px}.tab{height:56px}}
+:root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#11142a;color:#fff}body{overflow-x:hidden}
+#stage{position:relative;min-height:100svh;isolation:isolate;overflow:hidden;background:#11142a}
+#art{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.ambient{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b102080 0%,transparent 34%,#0a0d20a8 100%);pointer-events:none}
+header{width:min(1120px,100%);margin:auto;padding:28px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#fff9,#ffffff16);border:1px solid #ffffff66;box-shadow:inset 0 1px #fff9,0 8px 28px #0005;display:grid;place-items:center;font-size:20px}
+.brand-name{font-size:14px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}.brand-sub{font-size:11px;color:#c7cbe0a8;margin-top:3px;letter-spacing:.06em}
+#state{font:10px/1.3 ui-monospace,monospace;letter-spacing:.08em;padding:9px 12px;border:1px solid #ffffff35;border-radius:99px;background:#090d1d99;color:#ffda8b;max-width:48%;text-align:center}
+#state.ok{color:#8cffd2;border-color:#65ffbd66}#state.bad{color:#ff9eae;border-color:#ff718666}
+main{width:min(1120px,100%);margin:auto;padding:44px 24px 70px}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#b9c9ff;font-weight:700}
+h1{font-size:clamp(42px,8vw,88px);line-height:.96;letter-spacing:-.075em;margin:15px 0 16px;max-width:850px;font-weight:780}
+h1 span{background:linear-gradient(100deg,#fff 5%,#b5d8ff 48%,#f3baff 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{max-width:570px;color:#d4d8edc9;font-size:15px;line-height:1.65;margin:0}
+.demo{position:relative;margin:54px auto 0;max-width:900px;min-height:490px;display:grid;place-items:center}
+.backplate{position:absolute;width:min(78vw,650px);height:360px;border-radius:36px;border:1px solid #ffffff25;background:linear-gradient(135deg,#ffffff1c,#ffffff05);box-shadow:0 40px 100px #03061555;transform:rotate(-7deg);overflow:hidden}
+.backplate:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 28px,#ffffff17 29px 30px),repeating-linear-gradient(90deg,transparent 0 28px,#ffffff17 29px 30px)}
+.backplate:after{content:"";position:absolute;width:70%;height:170%;left:14%;top:-35%;transform:rotate(33deg);background:linear-gradient(90deg,transparent,#ffffff16,transparent)}
+.plate-label{position:absolute;left:28px;top:24px;color:#ffffff8c;font:10px ui-monospace,monospace;letter-spacing:.16em}
+.glass-card{position:relative;display:block;width:min(82vw,560px);min-height:300px;padding:27px;border-radius:34px;overflow:hidden;color:white;--liquid-glass-ground:#17203b}
+.card-top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.pill{font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:8px 11px;border:1px solid #ffffff55;border-radius:99px;background:#ffffff13;color:#fff}
+.card-icon{width:42px;height:42px;border-radius:14px;border:1px solid #ffffff55;background:#ffffff19;display:grid;place-items:center;font-size:19px}
+.card-title{position:relative;z-index:2;margin-top:56px;font-size:clamp(28px,5vw,44px);font-weight:730;letter-spacing:-.055em;line-height:1}
+.card-copy{position:relative;z-index:2;color:#ffffffbf;font-size:13px;line-height:1.5;margin-top:10px;max-width:330px}
+.card-bottom{position:relative;z-index:2;display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+.mini{font-size:11px;color:#fff;padding:8px 11px;border-radius:12px;background:#ffffff18;border:1px solid #ffffff45}
+.lens{position:absolute;z-index:4;width:clamp(145px,29vw,220px);height:clamp(145px,29vw,220px);border-radius:50%;right:2%;bottom:-1%;display:grid;place-items:center;overflow:hidden;color:white;--liquid-glass-ground:#20203b;box-shadow:0 25px 60px #0006,inset 0 1px 1px #ffffff90}
+.lens-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;z-index:2}
+.lens strong{font-size:clamp(24px,5vw,40px);letter-spacing:-.06em}.lens small{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#ffffffc7;margin-top:4px}
+.lens .cross{position:absolute;width:70%;height:1px;background:#ffffff70;transform:rotate(-42deg)}
+.lens .cross:after{content:"";position:absolute;width:1px;height:100px;background:#ffffff55;left:50%;top:-50px}
+.instruction{position:absolute;z-index:5;bottom:15px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#ffffffa8;letter-spacing:.05em}
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:10px auto 0;max-width:900px}
+.sample{min-height:112px;padding:18px;border-radius:20px;border:1px solid #ffffff26;background:#0c1128a8;box-shadow:0 15px 40px #03061530}
+.sample b{display:block;font-size:13px;margin-bottom:7px}.sample p{font-size:11px;line-height:1.5;color:#c5cbe0b8;margin:0}
+.sample .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#91f5d2;box-shadow:0 0 12px #91f5d2}
+footer{max-width:900px;margin:26px auto 0;color:#aab2ce80;font:10px ui-monospace,monospace;letter-spacing:.04em;text-align:center}
+@media(max-width:600px){header{padding:18px 17px 8px}.brand-mark{width:34px;height:34px}.brand-name{font-size:11px}#state{font-size:8px;padding:8px 9px}main{padding:42px 17px 48px}.lede{font-size:13px}.demo{min-height:420px;margin-top:35px}.backplate{height:290px;width:86vw;border-radius:28px}.glass-card{width:88vw;min-height:285px;padding:21px;border-radius:28px}.card-title{margin-top:48px}.lens{right:-2%;bottom:-3%}.instruction{font-size:9px}.samples{grid-template-columns:1fr;gap:9px}.sample{min-height:0;padding:14px}.sample p{font-size:11px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/canvaskit-wasm@0.42.0/bin/canvaskit.js"></script>
 </head>
 <body>
-<main id="scene">
-<canvas id="wallpaper" aria-hidden="true"></canvas>
-<div class="phone">
- <div class="dynamic-island" aria-hidden="true"></div>
- <header class="status">
-  <span id="clock">9:41</span>
-  <div class="status-right" aria-label="Mobile signal, Wi-Fi and battery">
-   <svg width="18" height="13" viewBox="0 0 18 13"><path d="M1 12V9.5M5 12V7M9 12V4.5M13 12V2M17 12V.5" stroke="#151923" stroke-width="2.1" stroke-linecap="round"/></svg>
-   <svg width="17" height="13" viewBox="0 0 17 13"><path d="M1 4.2C5.1.5 11.9.5 16 4.2M3.5 7C6.5 4.4 10.5 4.4 13.5 7M6.4 9.7c1.6-1.3 2.6-1.3 4.2 0" fill="none" stroke="#151923" stroke-width="1.7" stroke-linecap="round"/><circle cx="8.5" cy="11.5" r="1" fill="#151923"/></svg>
-   <svg width="25" height="13" viewBox="0 0 25 13"><rect x=".5" y="1" width="21" height="11" rx="3" stroke="#151923" fill="none"/><rect x="2.5" y="3" width="15.5" height="7" rx="1.5" fill="#151923"/><path d="M23 4.2v4.6" stroke="#151923" stroke-width="1.5" stroke-linecap="round"/></svg>
-  </div>
- </header>
- <div id="glass-status">INITIALIZING SHADER…</div>
- <header class="topbar"><h1 id="page-title">Recents</h1><button class="action" id="top-action">Edit</button></header>
- <div class="segment-wrap" id="segments"><div class="segment"><button class="active" data-filter="all">All</button><button data-filter="missed">Missed</button></div></div>
- <div class="search-wrap" id="search-wrap">
-  <liquid-glass class="search-glass" id="search-glass" shape="rect" radius="14" engine="canvas" variant="regular" scheme="light" interactive>
-   <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8.8" cy="8.8" r="5.8"/><path d="m13.2 13.2 4 4"/></svg>
-   <input id="search" type="search" placeholder="Search" autocomplete="off">
+<div id="stage">
+<canvas id="art" aria-hidden="true"></canvas><div class="ambient"></div>
+<header>
+ <div class="brand"><div class="brand-mark">◈</div><div><div class="brand-name">Liquid Glass Lab</div><div class="brand-sub">REAL-TIME OPTICAL MATERIAL STUDY</div></div></div>
+ <div id="state">LOADING CANVASKIT…</div>
+</header>
+<main>
+ <div class="eyebrow">01 / Material playground</div>
+ <h1>Not a blur.<br><span>Glass with depth.</span></h1>
+ <p class="lede">A live optical surface over a high-contrast test scene. Look at the grid, lettering and light streaks bending through the glass — this is the refraction layer, not a frosted CSS card.</p>
+ <section class="demo" aria-label="Liquid glass demonstration">
+  <div class="backplate"><div class="plate-label">REFRACTION TEST FIELD · 01</div></div>
+  <liquid-glass id="main-glass" class="glass-card" engine="canvas" variant="regular" shape="rect" radius="34" scheme="light" interactive>
+   <div class="card-top"><span class="pill">OPTICAL MATERIAL / 01</span><span class="card-icon">✳</span></div>
+   <div class="card-title">Light, bent<br>into shape.</div>
+   <div class="card-copy">Move your eyes across the edge. The background is sampled and refracted by the production shader.</div>
+   <div class="card-bottom"><span class="mini">Refraction</span><span class="mini">Edge highlights</span><span class="mini">Soft scatter</span></div>
   </liquid-glass>
- </div>
- <section class="list-area" id="list-area" aria-live="polite">
-  <div class="section-label">Today</div><div class="list-card" id="recent-list"></div>
-  <div class="section-label">Yesterday</div><div class="list-card" id="yesterday-list"></div>
+  <liquid-glass id="lens-glass" class="lens" engine="canvas" variant="regular" shape="capsule" scheme="light" interactive>
+   <div class="lens-inner"><div class="cross"></div><strong>1.50×</strong><small>glass lens</small></div>
+  </liquid-glass>
+  <div class="instruction">THE LARGE PANEL AND ROUND LENS ARE LIVE GLASS SURFACES</div>
  </section>
- <section class="keypad" id="keypad">
-  <div class="number-display" id="number-display"></div><div class="key-grid" id="key-grid"></div>
-  <button class="call-button" id="call-button" aria-label="Call"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.9L7.7 9.7a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.9-.6l2.8.5a2 2 0 0 1 1.7 2.6Z"/></svg></button>
+ <section class="samples">
+  <article class="sample"><b><i class="dot"></i>Production shader</b><p>CanvasKit renderer · GlassStyle.inApp · not a CSS backdrop-filter imitation.</p></article>
+  <article class="sample"><b><i class="dot"></i>Visible test pattern</b><p>Fine grid, bright ribbons and color fields make displacement easier to see.</p></article>
+  <article class="sample"><b><i class="dot"></i>Live source</b><p>The canvas behind the material animates continuously and feeds both glass surfaces.</p></article>
  </section>
- <liquid-glass class="tabbar" id="tabbar" shape="rect" radius="26" engine="canvas" variant="regular" scheme="light" interactive aria-label="Phone navigation">
-  <button class="tab" data-tab="favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg><span>Favorites</span></button>
-  <button class="tab active" data-tab="recents"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg><span>Recents</span></button>
-  <button class="tab" data-tab="contacts"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.4 2.5-5.2 6-5.2s5.5 1.8 6 5.2M16 5.5a3 3 0 0 1 0 5.8M17 15c2.4.4 3.7 2 4 5"/></svg><span>Contacts</span></button>
-  <button class="tab" data-tab="keypad"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="18" cy="5" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/><circle cx="6" cy="19" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><span>Keypad</span></button>
-  <button class="tab" data-tab="voicemail"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="7.5" cy="12" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/></svg><span>Voicemail</span></button>
- </liquid-glass>
-</div></main>
-<script type="module">
-import {configureCanvasKit} from "https://cdn.jsdelivr.net/gh/shayann07/liquidglass@9effb52bcb9d36e8048666b935f9d4ac46b99b47/ports/npm/index.mjs";
-const art=document.querySelector("#wallpaper"),status=document.querySelector("#glass-status");
-const canvasKitBase="https://cdn.jsdelivr.net/npm/canvaskit-wasm@0.42.0/bin/";
-configureCanvasKit({locateFile:file=>canvasKitBase+file});
-const people=[
-{name:"Maya Chen",detail:"mobile",time:"9:32 AM",initials:"MC",color:["#f3a78e","#bb6175"],missed:false},
-{name:"Alex Morgan",detail:"mobile",time:"8:51 AM",initials:"AM",color:["#82b9d8","#3e6e9d"],missed:true},
-{name:"Sofia Rivera",detail:"iPhone",time:"8:16 AM",initials:"SR",color:["#b5a0e5","#7455a9"],missed:false},
-{name:"Noah Williams",detail:"mobile",time:"Yesterday",initials:"NW",color:["#e5bd7c","#a36b3f"],missed:false},
-{name:"Olivia Parker",detail:"mobile",time:"Yesterday",initials:"OP",color:["#8dc6a5","#39836d"],missed:false},
-{name:"Ethan Brooks",detail:"mobile",time:"Yesterday",initials:"EB",color:["#b1b8c8","#626d82"],missed:true}
-];
-let activeTab="recents",filter="all",phoneNumber="";
-function drawWallpaper(){
- const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
- art.width=Math.round(w*dpr);art.height=Math.round(h*dpr);
- const c=art.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
- const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#173b70");bg.addColorStop(.28,"#687eb2");bg.addColorStop(.58,"#d28da7");bg.addColorStop(1,"#f1c49b");c.fillStyle=bg;c.fillRect(0,0,w,h);
- const bloom=(x,y,r,a,b)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,a);g.addColorStop(.52,b);g.addColorStop(1,"transparent");c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
- bloom(w*.12,h*.2,w*.62,"#5bd5f0d9","#4c79d066");bloom(w*.92,h*.35,w*.56,"#f9a4c8dd","#df73a655");bloom(w*.5,h*.85,w*.72,"#f7d68bdd","#e98b8b55");
- // Bright, fine-grained ribbons create something visibly refractable inside the glass.
- for(let i=0;i<34;i++){const base=h*(.12+i*.024),amp=22+(i%7)*12;c.beginPath();for(let x=-20;x<=w+20;x+=3){const y=base+Math.sin(x*.012+i*.43)*amp+Math.sin(x*.027+i*.7)*amp*.32;if(x<0)c.moveTo(x,y);else c.lineTo(x,y)}c.strokeStyle="rgba(255,255,255,"+(.08+(i%5)*.035)+")";c.lineWidth=1+(i%3)*.35;c.stroke()}
- for(let i=0;i<95;i++){const x=(i*83%997)/997*w,y=(i*137%991)/991*h,r=1+(i%4)*.65;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle="rgba(255,255,255,"+(.12+(i%4)*.08)+")";c.fill()}
-}
-function row(p){const missed=p.missed&&activeTab==="recents";return '<div class="person '+(missed?'missed':'')+'"><div class="avatar" style="background:linear-gradient(145deg,'+p.color[0]+','+p.color[1]+')">'+p.initials+'</div><div class="person-copy"><div class="person-name">'+p.name+'</div><div class="person-detail">'+(missed?'Incoming call · Missed':p.detail)+'</div></div><div class="person-time">'+p.time+'</div><div class="chevron">›</div></div>'}
-function renderList(){
- const q=document.querySelector("#search").value.trim().toLowerCase();
- let rows=people.filter(p=>(activeTab!=="favorites"||["Maya Chen","Sofia Rivera"].includes(p.name))&&(filter!=="missed"||p.missed)&&(!q||p.name.toLowerCase().includes(q)));
- const today=rows.filter(p=>p.time!=="Yesterday"),yesterday=rows.filter(p=>p.time==="Yesterday");
- document.querySelector("#recent-list").innerHTML=today.length?today.map(row).join(""):'<div class="empty-state">No recent calls</div>';
- document.querySelector("#yesterday-list").innerHTML=yesterday.length?yesterday.map(row).join(""):"";
- const list=document.querySelector("#list-area"),keypad=document.querySelector("#keypad");
- list.style.display=activeTab==="keypad"?"none":"block";keypad.style.display=activeTab==="keypad"?"flex":"none";
- document.querySelector("#segments").style.display=["recents","favorites"].includes(activeTab)?"flex":"none";
- document.querySelector("#search-wrap").style.display=["recents","favorites","contacts"].includes(activeTab)?"block":"none";
- document.querySelector("#top-action").textContent=activeTab==="recents"?"Edit":activeTab==="keypad"?"Add Number":"New";
- document.querySelector("#page-title").textContent=({recents:"Recents",favorites:"Favorites",contacts:"Contacts",keypad:"Keypad",voicemail:"Voicemail"})[activeTab];
- if(activeTab==="contacts"){document.querySelector("#recent-list").innerHTML=people.map(row).join("");document.querySelector("#yesterday-list").innerHTML="";list.querySelectorAll(".section-label")[1].style.display="none"}else{list.querySelectorAll(".section-label")[1].style.display=""}
- document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===activeTab));
-}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;renderList()}));
-document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderList()}));
-document.querySelector("#search").addEventListener("input",renderList);
-const keys=[["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]];
-document.querySelector("#key-grid").innerHTML=keys.map(([n,l])=>'<button class="digit" data-digit="'+n+'">'+n+(l?'<small>'+l+'</small>':"")+'</button>').join("");
-document.querySelector("#key-grid").addEventListener("click",e=>{const b=e.target.closest("[data-digit]");if(!b)return;phoneNumber+=b.dataset.digit;document.querySelector("#number-display").textContent=phoneNumber});
-drawWallpaper();
-const glasses=[document.querySelector("#search-glass"),document.querySelector("#tabbar")];
-for(const el of glasses){el.source=art}
-let fatalError="";
-addEventListener("error",e=>{fatalError=e.message||"Script load error";report()});
-addEventListener("unhandledrejection",e=>{fatalError=e.reason?.message||String(e.reason||"Module load error");report()});
-function report(){
- const states=glasses.map(el=>el.renderState);
- const ready=states.every(s=>s.engine==="canvas"&&s.optics==="shader");
- const failed=states.some(s=>s.reason==="canvas-unavailable")||!!fatalError;
- const reason=states.map(s=>s.reason).filter(Boolean)[0]||"waiting-for-component";
- status.className=ready?"ok":failed?"bad":"";
- status.textContent=ready?"LIQUID GLASS · SHADER ACTIVE":failed?"GLASS ERROR · "+(fatalError||reason).slice(0,90):"LIQUID GLASS · "+reason.toUpperCase();
-}
-const poll=setInterval(()=>{report();if(glasses.every(e=>e.renderState.engine==="canvas"&&e.renderState.optics==="shader")||fatalError)clearInterval(poll)},400);
-setTimeout(()=>{if(!glasses.every(e=>e.renderState.engine==="canvas"&&e.renderState.optics==="shader")){fatalError=fatalError||"CanvasKit timeout · check CDN/WASM access";report()}},18000);
-report();
-document.querySelector("#top-action").addEventListener("click",e=>{e.currentTarget.textContent=e.currentTarget.textContent==="Edit"?"Done":"Edit"});
-document.querySelector("#call-button").addEventListener("click",()=>{if(phoneNumber)alert("Demo only · "+phoneNumber)});
-addEventListener("resize",()=>{drawWallpaper();glasses.forEach(el=>el.refresh())});
-const clock=()=>{const d=new Date();document.querySelector("#clock").textContent=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true})};clock();setInterval(clock,30000);renderList();
+ <footer>UPSTREAM: SHAYANN07 / LIQUIDGLASS · CANVASKIT + WEBGL · CDN REQUIRED</footer>
+</main>
+</div>
+<script>
+addEventListener("error",e=>{const s=document.querySelector("#state");if(s){s.className="bad";s.textContent="SCRIPT ERROR · "+(e.message||"load failed").slice(0,65)}});
+addEventListener("unhandledrejection",e=>{const s=document.querySelector("#state");if(s){s.className="bad";s.textContent="LOAD ERROR · "+String(e.reason?.message||e.reason||"unknown").slice(0,65)}});
 </script>
-</body></html>
+<script type="module">
+const status=document.querySelector("#state"),art=document.querySelector("#art");
+const glass=[document.querySelector("#main-glass"),document.querySelector("#lens-glass")];
+const kitBase="https://cdn.jsdelivr.net/npm/canvaskit-wasm@0.42.0/bin/";
+function paint(t=0){
+ const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=Math.max(innerHeight,document.querySelector("#stage").scrollHeight);
+ if(art.width!==Math.round(w*dpr)||art.height!==Math.round(h*dpr)){art.width=Math.round(w*dpr);art.height=Math.round(h*dpr)}
+ const c=art.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
+ const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#151e56");g.addColorStop(.24,"#6549a4");g.addColorStop(.49,"#d44f91");g.addColorStop(.73,"#f08b62");g.addColorStop(1,"#e8c66c");c.fillStyle=g;c.fillRect(0,0,w,h);
+ const blob=(x,y,r,a,b)=>{const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,a);q.addColorStop(.55,b);q.addColorStop(1,"transparent");c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)};
+ blob(w*(.18+.025*Math.sin(t*.0003)),h*.2,w*.48,"#60eaffdd","#45a6ff55");blob(w*(.82+.025*Math.cos(t*.00025)),h*.42,w*.43,"#ffb0e7e8","#ed4eaa44");blob(w*.48,h*.79,w*.54,"#ffe7a9dd","#ff8b5a44");
+ c.save();c.lineWidth=1;
+ for(let x=0;x<w;x+=18){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.strokeStyle="rgba(255,255,255,.16)";c.stroke()}
+ for(let y=0;y<h;y+=18){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.strokeStyle="rgba(255,255,255,.16)";c.stroke()}
+ c.restore();
+ for(let i=0;i<17;i++){const y=h*(.12+i*.045)+Math.sin(t*.0007+i)*13;c.beginPath();for(let x=-10;x<=w+10;x+=4){const yy=y+Math.sin(x*.012+i*.7+t*.0005)*15+Math.sin(x*.027+i)*5;if(x===-10)c.moveTo(x,yy);else c.lineTo(x,yy)}c.strokeStyle="rgba(255,255,255,"+(.2+(i%4)*.08)+")";c.lineWidth=1.2+(i%3)*.6;c.stroke()}
+ // Crisp high-contrast markers make the bend at the glass boundary easy to spot.
+ for(let i=0;i<9;i++){const x=w*(.08+i*.105),y=h*(.31+(i%3)*.13);c.fillStyle="rgba(255,255,255,.8)";c.fillRect(x,y,3,36);c.fillStyle="rgba(15,18,44,.7)";c.fillRect(x+4,y,3,36)}
+}
+async function boot(){
+ try{
+  status.textContent="LOADING SHADER MODULE…";
+  const mod=await import("https://cdn.jsdelivr.net/gh/shayann07/liquidglass@9effb52bcb9d36e8048666b935f9d4ac46b99b47/ports/npm/index.mjs");
+  mod.configureCanvasKit({locateFile:file=>kitBase+file});
+  paint();
+  for(const el of glass)el.source=art;
+  status.textContent="CANVASKIT STARTING…";
+  const started=Date.now();
+  const poll=setInterval(()=>{
+   const states=glass.map(el=>el.renderState||{engine:"html",optics:"flat",reason:"component-not-registered"});
+   if(states.every(s=>s.engine==="canvas"&&s.optics==="shader")){
+    status.className="ok";status.textContent="LIVE · PRODUCTION SHADER";clearInterval(poll)
+   }else if(states.some(s=>s.reason==="canvas-unavailable")){
+    status.className="bad";status.textContent="SHADER UNAVAILABLE · "+(states.find(s=>s.reason)?.reason||"CanvasKit failed");clearInterval(poll)
+   }else if(Date.now()-started>25000){
+    status.className="bad";status.textContent="TIMEOUT · "+(states.find(s=>s.reason)?.reason||"check CDN / WASM access");clearInterval(poll)
+   }else{
+    status.textContent="INITIALIZING · "+(states.find(s=>s.reason)?.reason||"CANVASKIT")
+   }
+  },350);
+  let last=0;
+  function frame(t){if(t-last>80){paint(t);glass.forEach(el=>el.refresh?.());last=t}requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+ }catch(e){status.className="bad";status.textContent="BOOT ERROR · "+String(e?.message||e).slice(0,75);console.error(e)}
+}
+addEventListener("resize",()=>{paint();glass.forEach(el=>el.refresh?.())});
+boot();
+</script>
+</body>
+</html>
