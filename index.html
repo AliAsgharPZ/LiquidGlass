@@ -143,8 +143,20 @@ document.querySelector("#key-grid").addEventListener("click",e=>{const b=e.targe
 drawWallpaper();
 const glasses=[document.querySelector("#search-glass"),document.querySelector("#tabbar")];
 for(const el of glasses){el.source=art}
-function report(){const states=glasses.map(el=>el.renderState);const ready=states.every(s=>s.engine==="canvas"&&s.optics==="shader");const failed=states.some(s=>s.reason==="canvas-unavailable");status.className=ready?"ok":failed?"bad":"";status.textContent=ready?"LIQUID GLASS · SHADER ACTIVE":failed?"SHADER UNAVAILABLE · CHECK WEBGL":"LOADING LIQUID GLASS"}
-const poll=setInterval(()=>{report();if(glasses.every(e=>e.renderState.engine==="canvas"&&e.renderState.optics==="shader"))clearInterval(poll)},250);report();
+let fatalError="";
+addEventListener("error",e=>{fatalError=e.message||"Script load error";report()});
+addEventListener("unhandledrejection",e=>{fatalError=e.reason?.message||String(e.reason||"Module load error");report()});
+function report(){
+ const states=glasses.map(el=>el.renderState);
+ const ready=states.every(s=>s.engine==="canvas"&&s.optics==="shader");
+ const failed=states.some(s=>s.reason==="canvas-unavailable")||!!fatalError;
+ const reason=states.map(s=>s.reason).filter(Boolean)[0]||"waiting-for-component";
+ status.className=ready?"ok":failed?"bad":"";
+ status.textContent=ready?"LIQUID GLASS · SHADER ACTIVE":failed?"GLASS ERROR · "+(fatalError||reason).slice(0,90):"LIQUID GLASS · "+reason.toUpperCase();
+}
+const poll=setInterval(()=>{report();if(glasses.every(e=>e.renderState.engine==="canvas"&&e.renderState.optics==="shader")||fatalError)clearInterval(poll)},400);
+setTimeout(()=>{if(!glasses.every(e=>e.renderState.engine==="canvas"&&e.renderState.optics==="shader")){fatalError=fatalError||"CanvasKit timeout · check CDN/WASM access";report()}},18000);
+report();
 document.querySelector("#top-action").addEventListener("click",e=>{e.currentTarget.textContent=e.currentTarget.textContent==="Edit"?"Done":"Edit"});
 document.querySelector("#call-button").addEventListener("click",()=>{if(phoneNumber)alert("Demo only · "+phoneNumber)});
 addEventListener("resize",()=>{drawWallpaper();glasses.forEach(el=>el.refresh())});
