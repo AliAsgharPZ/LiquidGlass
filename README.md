@@ -1,50 +1,19 @@
-# LiquidGlass — real CanvasKit shader demo
+# Liquid Glass Lab — Offline
 
-A focused browser demo built on the **production Skia/CanvasKit shader path** from [shayann07/liquidglass](https://github.com/shayann07/liquidglass). It does not imitate refraction with CSS blur, SVG displacement, or a hand-written canvas filter.
+A self-contained browser demo based on the upstream `@shayxo.dev/liquidglass` implementation, vendored at commit `9effb52bcb9d36e8048666b935f9d4ac46b99b47`.
 
-## What it uses
+## Offline operation
 
-- `<liquid-glass engine="canvas">` from the upstream web component.
-- The upstream CanvasKit painter and production shader bundle, generated into `upstream/ports/npm/vendor/skia`.
-- A locally bundled CanvasKit JavaScript/WASM runtime. Once built, the page makes no runtime CDN requests.
-- A canvas backdrop that is the explicit refracting source. DOM text and controls remain real, accessible HTML above the shader.
+- No runtime CDN, external JavaScript module, remote font, CanvasKit download or WebAssembly request.
+- All JavaScript dependencies used by the demo are stored in `vendor/liquidglass/ports/npm/`.
+- The page uses the upstream HTML engine. In supported Chromium browsers, it generates an SVG displacement map from the upstream optical geometry and refracts the live page behind each glass surface. Other browsers use the documented frosted-glass fallback.
+- A service worker caches the page and its runtime modules. Open the hosted page once while online, wait for **OFFLINE READY**, then disconnect and reopen it. For an app-like shortcut, install it from the browser menu.
+- Service workers require HTTPS or localhost. Opening `index.html` directly as a `file://` URL is not supported for ES modules; use GitHub Pages or a local static server.
 
-**Important:** this is a browser port of the upstream production shader, not Apple's private iOS implementation. The upstream project documents known platform and rendering differences.
+## Rendering accuracy
 
-## Run locally
+The upstream project provides two rendering paths. CanvasKit runs its production SkSL shaders unchanged, but requires CanvasKit JavaScript and a 7.3 MB WebAssembly runtime. This offline demo deliberately uses the self-contained HTML engine: Chromium gets live SVG displacement based on the production geometry, while browsers without the Chromium lens path get frosted optics. This is the upstream documented trade-off; the demo does not falsely label the HTML path as the exact CanvasKit shader renderer.
 
-Requirements: Node.js 20+ and Git.
+## Attribution
 
-```bash
-npm run setup:upstream
-npm install
-npm run dev
-```
-
-Open the local URL printed by Vite. The first setup needs internet access to clone the upstream source and install CanvasKit. The running demo itself uses bundled local assets.
-
-To rebuild after changing the upstream checkout:
-
-```bash
-npm run sync:shaders
-npm run build
-```
-
-## Build
-
-```bash
-npm run build
-npm run preview
-```
-
-The static output is written to `dist/`. GitHub Actions builds it on pushes and pull requests and uploads it as a workflow artifact.
-
-## Attribution and licensing
-
-The web component and vendored Skia adapter are sourced from Shayan's `liquidglass` project and retain its Apache-2.0 license and NOTICE. CanvasKit is separately distributed under its own license; its npm package and WASM are bundled by the build. See upstream NOTICE for additional attributions.
-
-- Upstream source: https://github.com/shayann07/liquidglass
-- Upstream web-component documentation: https://github.com/shayann07/liquidglass/tree/main/ports/npm
-- CanvasKit: https://github.com/google/skia/tree/main/modules/canvaskit
-
-This project is not affiliated with or endorsed by Apple Inc.
+The vendored browser modules, LICENSE and NOTICE come from [shayann07/liquidglass](https://github.com/shayann07/liquidglass) and retain their upstream licensing. Source pin: `9effb52bcb9d36e8048666b935f9d4ac46b99b47`.
