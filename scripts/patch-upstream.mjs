@@ -7,7 +7,7 @@ const elementPath = 'upstream/ports/npm/element.mjs';
 const canvasEnginePath = 'upstream/ports/npm/canvas-engine.mjs';
 
 let material = await readFile(materialPath, 'utf8');
-material = material.replace('dark=false,tintAmount=50,materialize=1,reducedTransparency=0,increasedContrast=0,tint=null,', 'dark=false,tintAmount=50,materialize=1,reducedTransparency=0,increasedContrast=0,tint=null,\n  liquidStrength=1,centerBlur=.22,edgeThickness=1,shine=1,variant=\'regular\',');
+material = material.replace('dark=false,tintAmount=50,materialize=1,reducedTransparency=0,increasedContrast=0,tint=null,', 'dark=false,tintAmount=50,materialize=1,reducedTransparency=0,increasedContrast=0,tint=null,\n  liquidStrength=1,centerBlur=.08,edgeThickness=1,shine=1,variant=\'regular\',');
 const oldBlur = 'uBlur:LAB_DETAIL_REACH*density,uDetailCross:1,';
 const newBlur = 'uBlur:Math.max(0,centerBlur)*2.0*density,uDetailCross:1,';
 if (material.includes(oldBlur)) {
