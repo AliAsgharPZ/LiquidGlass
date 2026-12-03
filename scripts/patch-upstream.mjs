@@ -15,6 +15,8 @@ if (material.includes(oldBlur)) {
 } else if (!material.includes(newBlur)) {
   throw new Error('LiquidGlass patch: expected material blur setting was not found.');
 }
+material = material.replace('uSpecular:.25,uSpecularPow:6,', 'uSpecular:.25*shine,uSpecularPow:6,');
+material = material.replace('  const chroma=chromaOf(values.uDetailLift??0);', "  if(variant==='clear'){ values.uTint=[1,1,1,.035]; values.uLift=0; values.uDetailLift=0; values.uToneCurve=0; values.uFineShare=1; }\n  const chroma=chromaOf(values.uDetailLift??0);");
 const oldBand = 'uRadii:r,uRefractBand:.6*Math.max(...r),uRefractDepth:14*density,';
 const newBand = 'uRadii:r,uRefractBand:.6*limit*edgeThickness,uRefractDepth:14*density*liquidStrength,';
 if (material.includes(oldBand)) {
