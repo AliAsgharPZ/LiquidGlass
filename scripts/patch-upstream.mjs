@@ -9,14 +9,14 @@ const canvasEnginePath = 'upstream/ports/npm/canvas-engine.mjs';
 let material = await readFile(materialPath, 'utf8');
 material = material.replace('dark=false,tintAmount=50,materialize=1,reducedTransparency=0,increasedContrast=0,tint=null,', 'dark=false,tintAmount=50,materialize=1,reducedTransparency=0,increasedContrast=0,tint=null,\n  liquidStrength=1,centerBlur=.22,edgeThickness=1,shine=1,variant=\'regular\',');
 const oldBlur = 'uBlur:LAB_DETAIL_REACH*density,uDetailCross:1,';
-const newBlur = 'uBlur:Math.max(0,centerBlur)*2.5*density,uDetailCross:1,';
+const newBlur = 'uBlur:Math.max(0,centerBlur)*2.0*density,uDetailCross:1,';
 if (material.includes(oldBlur)) {
   material = material.replace(oldBlur, newBlur);
 } else if (!material.includes(newBlur)) {
   throw new Error('LiquidGlass patch: expected material blur setting was not found.');
 }
 material = material.replace('uSpecular:.25,uSpecularPow:6,', 'uSpecular:.25*shine,uSpecularPow:6,');
-material = material.replace('  const chroma=chromaOf(values.uDetailLift??0);', "  if(variant==='clear'){ values.uTint=[1,1,1,.035]; values.uLift=0; values.uDetailLift=0; values.uToneCurve=0; values.uFineShare=1; }\n  const chroma=chromaOf(values.uDetailLift??0);");
+material = material.replace('  const chroma=chromaOf(values.uDetailLift??0);', "  if(dark){ values.uTint[3]*=.86; values.uLift*=.65; values.uDetailLift*=.55; values.uToneCurve*=.55; values.uFineShare=Math.max(values.uFineShare,.62); }\n  if(variant==='clear'){ values.uTint=[1,1,1,.035]; values.uLift=0; values.uDetailLift=0; values.uToneCurve=0; values.uFineShare=1; }\n  const chroma=chromaOf(values.uDetailLift??0);");
 const oldBand = 'uRadii:r,uRefractBand:.6*Math.max(...r),uRefractDepth:14*density,';
 const newBand = 'uRadii:r,uRefractBand:.6*limit*edgeThickness,uRefractDepth:14*density*liquidStrength,';
 if (material.includes(oldBand)) {
@@ -51,7 +51,7 @@ await writeFile(elementPath, element);
 
 let canvasEngine = await readFile(canvasEnginePath, 'utf8');
 canvasEngine = canvasEngine.replace("reducedTransparency = 0, increasedContrast = 0, ground = '#000'}) {",
-  "reducedTransparency = 0, increasedContrast = 0, ground = '#000', liquidStrength = 1, centerBlur = .22, edgeThickness = 1, shine = 1, variant = 'regular'}) {");
+  "reducedTransparency = 0, increasedContrast = 0, ground = '#000', liquidStrength = 1, centerBlur = .08, edgeThickness = 1, shine = 1, variant = 'regular'}) {");
 canvasEngine = canvasEngine.replace("{dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast}",
   "{dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast, liquidStrength, centerBlur, edgeThickness, shine, variant}");
 await writeFile(canvasEnginePath, canvasEngine);
