@@ -27,7 +27,8 @@ h1{font-size:clamp(38px,7vw,72px);line-height:.98;letter-spacing:-.07em;margin:1
 .scene-tabs button[aria-pressed=true]{background:#dce8ff;color:#151c2b;border-color:#dce8ff}
 .reset{white-space:nowrap}
 .stage{height:470px;position:relative;overflow:hidden;border:1px solid #ffffff25;border-radius:22px;isolation:isolate;background:#26375a;touch-action:pan-y}
-.stage:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,#07101b12,#07101b25)}\n#source-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+.stage:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,#07101b12,#07101b25)}
+#source-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
 .scene{display:none!important}
 .scene[hidden]{display:none}
 #scene-type{background:radial-gradient(circle at 75% 22%,#f6c56f 0 75px,transparent 76px),linear-gradient(125deg,#2c4d83,#8b5a9d 54%,#ed9a7a)}
@@ -93,7 +94,8 @@ input[type=range]{width:100%;accent-color:#a9c8ff}
    </div>
    <button class="reset" id="reset">Recenter</button>
   </div>
-  <div class="stage" id="stage">\n   <canvas id="source-canvas" aria-hidden="true"></canvas>
+  <div class="stage" id="stage">
+   <canvas id="source-canvas" aria-hidden="true"></canvas>
    <div class="scene" id="scene-type">
     <div class="poster"><div class="micro">A STUDY OF LIGHT / 2026</div><h2>FORM<br>FOLLOWS<br>LIGHT.</h2><p>Move the lens over the letterforms and watch their edges distort.</p></div>
     <div class="type-stamp">OPTICS<br>LAB · 01</div>
@@ -144,7 +146,10 @@ addEventListener("error",e=>{const s=document.querySelector("#status");if(s){s.t
 addEventListener("unhandledrejection",e=>{const s=document.querySelector("#status");if(s){s.textContent="LOAD ERROR";s.style.color="#ff9eae"}});
 </script>
 <script type="module">
-import CanvasKitInit from "canvaskit-wasm";\nimport wasmURL from "canvaskit-wasm/bin/canvaskit.wasm?url";\nimport {configureCanvasKit} from "./upstream/ports/npm/index.mjs";\nconfigureCanvasKit({init:CanvasKitInit,locateFile:()=>wasmURL});
+import CanvasKitInit from "canvaskit-wasm";
+import wasmURL from "canvaskit-wasm/bin/canvaskit.wasm?url";
+import {configureCanvasKit} from "./upstream/ports/npm/index.mjs";
+configureCanvasKit({init:CanvasKitInit,locateFile:()=>wasmURL});
 const stage=document.querySelector("#stage");
 const glass=document.querySelector("#glass");
 const status=document.querySelector("#status");
@@ -152,7 +157,28 @@ const readout=document.querySelector("#readout");
 const sizeInput=document.querySelector("#size");
 const radiusInput=document.querySelector("#radius");
 let dragging=false,pointerId=null,startX=0,startY=0,originX=0,originY=0;
-let x=0,y=0;\nlet activeScene="type";\nconst sourceCanvas=document.querySelector("#source-canvas");\nlet sourceContext=null;\nfunction drawSource(){\n const dpr=Math.min(window.devicePixelRatio||1,2),w=stage.clientWidth,h=stage.clientHeight;\n sourceCanvas.width=Math.max(1,Math.round(w*dpr));sourceCanvas.height=Math.max(1,Math.round(h*dpr));\n sourceContext=sourceCanvas.getContext("2d");sourceContext.setTransform(dpr,0,0,dpr,0,0);\n const g=sourceContext;g.clearRect(0,0,w,h);\n if(activeScene==="type"){\n  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#2c4d83");bg.addColorStop(.54,"#8b5a9d");bg.addColorStop(1,"#ed9a7a");g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle="#f6c56f";g.beginPath();g.arc(w*.75,h*.22,Math.min(78,w*.14),0,Math.PI*2);g.fill();\n  g.fillStyle="#ffffffb5";g.font="10px ui-monospace,monospace";g.fillText("A STUDY OF LIGHT / 2026",w*.07,h*.17);g.fillStyle="#fff";g.font="850 "+Math.min(92,w*.12)+"px system-ui";g.textBaseline="top";g.fillText("FORM",w*.07,h*.25);g.fillText("FOLLOWS",w*.07,h*.42);g.fillText("LIGHT.",w*.07,h*.59);g.font="italic 16px Georgia";g.fillText("Move the lens over the letterforms.",w*.07,h*.83);\n }else if(activeScene==="photo"){\n  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#142c40");bg.addColorStop(.48,"#397d82");bg.addColorStop(1,"#e0a36d");g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle="#fff5b4";g.beginPath();g.arc(w*.7,h*.26,Math.min(35,w*.07),0,Math.PI*2);g.fill();\n  g.fillStyle="#294d5a";g.beginPath();g.moveTo(0,h*.72);g.lineTo(w*.27,h*.32);g.lineTo(w*.48,h*.72);g.lineTo(w*.72,h*.38);g.lineTo(w,h*.76);g.lineTo(w,h);g.lineTo(0,h);g.fill();g.fillStyle="#648d82";g.beginPath();g.moveTo(0,h*.78);g.lineTo(w*.34,h*.52);g.lineTo(w*.56,h*.82);g.lineTo(w*.82,h*.56);g.lineTo(w,h*.8);g.lineTo(w,h);g.lineTo(0,h);g.fill();g.fillStyle="#fff";g.font="10px ui-monospace,monospace";g.fillText("FIELD NOTES / 004",w*.08,h*.78);g.font="700 "+Math.min(42,w*.065)+"px system-ui";g.fillText("Beyond the surface.",w*.08,h*.88);\n }else if(activeScene==="ui"){\n  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#d8dce6");bg.addColorStop(.55,"#8f9db6");bg.addColorStop(1,"#3b4e6a");g.fillStyle=bg;g.fillRect(0,0,w,h);const x0=w*.08,y0=h*.09,ww=w*.84,hh=h*.82;g.fillStyle="#f6f7f9";g.beginPath();g.roundRect(x0,y0,ww,hh,15);g.fill();g.fillStyle="#e7eaf0";g.fillRect(x0,y0,ww,35);for(let i=0;i<3;i++){g.fillStyle="#a6afbf";g.beginPath();g.arc(x0+14+i*13,y0+17,3.5,0,Math.PI*2);g.fill()}g.fillStyle="#68758a";g.font="10px ui-monospace,monospace";g.fillText("OVERVIEW / DASHBOARD",x0+22,y0+65);g.fillStyle="#182033";g.font="700 "+Math.min(34,w*.05)+"px system-ui";g.fillText("Your space, in focus.",x0+22,y0+100);const colors=["#829bbf","#ce8f86","#659a8a"];for(let i=0;i<3;i++){g.fillStyle=colors[i];g.beginPath();g.roundRect(x0+22+i*(ww-55)/3,y0+120,(ww-65)/3,82,9);g.fill()}g.fillStyle="#dce1e9";for(let i=0;i<3;i++)g.fillRect(x0+22,y0+220+i*13,ww*(.8-i*.15),6);\n }else{\n  g.fillStyle="#18233b";g.fillRect(0,0,w,h);g.strokeStyle="#ffffff24";g.lineWidth=1;for(let xx=0;xx<w;xx+=28){g.beginPath();g.moveTo(xx,0);g.lineTo(xx,h);g.stroke()}for(let yy=0;yy<h;yy+=28){g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke()}const glow=g.createRadialGradient(w*.5,h*.5,5,w*.5,h*.5,w*.55);glow.addColorStop(0,"#d05fff88");glow.addColorStop(1,"#d05fff00");g.fillStyle=glow;g.fillRect(0,0,w,h);g.fillStyle="#fff";g.font="850 "+Math.min(100,w*.13)+"px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText("REFRACT",w/2,h/2);g.textAlign="start";\n }\n glass.source=sourceCanvas;glass.refresh?.();\n }
+let x=0,y=0;
+let activeScene="type";
+const sourceCanvas=document.querySelector("#source-canvas");
+let sourceContext=null;
+function drawSource(){
+ const dpr=Math.min(window.devicePixelRatio||1,2),w=stage.clientWidth,h=stage.clientHeight;
+ sourceCanvas.width=Math.max(1,Math.round(w*dpr));sourceCanvas.height=Math.max(1,Math.round(h*dpr));
+ sourceContext=sourceCanvas.getContext("2d");sourceContext.setTransform(dpr,0,0,dpr,0,0);
+ const g=sourceContext;g.clearRect(0,0,w,h);
+ if(activeScene==="type"){
+  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#2c4d83");bg.addColorStop(.54,"#8b5a9d");bg.addColorStop(1,"#ed9a7a");g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle="#f6c56f";g.beginPath();g.arc(w*.75,h*.22,Math.min(78,w*.14),0,Math.PI*2);g.fill();
+  g.fillStyle="#ffffffb5";g.font="10px ui-monospace,monospace";g.fillText("A STUDY OF LIGHT / 2026",w*.07,h*.17);g.fillStyle="#fff";g.font="850 "+Math.min(92,w*.12)+"px system-ui";g.textBaseline="top";g.fillText("FORM",w*.07,h*.25);g.fillText("FOLLOWS",w*.07,h*.42);g.fillText("LIGHT.",w*.07,h*.59);g.font="italic 16px Georgia";g.fillText("Move the lens over the letterforms.",w*.07,h*.83);
+ }else if(activeScene==="photo"){
+  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#142c40");bg.addColorStop(.48,"#397d82");bg.addColorStop(1,"#e0a36d");g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle="#fff5b4";g.beginPath();g.arc(w*.7,h*.26,Math.min(35,w*.07),0,Math.PI*2);g.fill();
+  g.fillStyle="#294d5a";g.beginPath();g.moveTo(0,h*.72);g.lineTo(w*.27,h*.32);g.lineTo(w*.48,h*.72);g.lineTo(w*.72,h*.38);g.lineTo(w,h*.76);g.lineTo(w,h);g.lineTo(0,h);g.fill();g.fillStyle="#648d82";g.beginPath();g.moveTo(0,h*.78);g.lineTo(w*.34,h*.52);g.lineTo(w*.56,h*.82);g.lineTo(w*.82,h*.56);g.lineTo(w,h*.8);g.lineTo(w,h);g.lineTo(0,h);g.fill();g.fillStyle="#fff";g.font="10px ui-monospace,monospace";g.fillText("FIELD NOTES / 004",w*.08,h*.78);g.font="700 "+Math.min(42,w*.065)+"px system-ui";g.fillText("Beyond the surface.",w*.08,h*.88);
+ }else if(activeScene==="ui"){
+  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#d8dce6");bg.addColorStop(.55,"#8f9db6");bg.addColorStop(1,"#3b4e6a");g.fillStyle=bg;g.fillRect(0,0,w,h);const x0=w*.08,y0=h*.09,ww=w*.84,hh=h*.82;g.fillStyle="#f6f7f9";g.beginPath();g.roundRect(x0,y0,ww,hh,15);g.fill();g.fillStyle="#e7eaf0";g.fillRect(x0,y0,ww,35);for(let i=0;i<3;i++){g.fillStyle="#a6afbf";g.beginPath();g.arc(x0+14+i*13,y0+17,3.5,0,Math.PI*2);g.fill()}g.fillStyle="#68758a";g.font="10px ui-monospace,monospace";g.fillText("OVERVIEW / DASHBOARD",x0+22,y0+65);g.fillStyle="#182033";g.font="700 "+Math.min(34,w*.05)+"px system-ui";g.fillText("Your space, in focus.",x0+22,y0+100);const colors=["#829bbf","#ce8f86","#659a8a"];for(let i=0;i<3;i++){g.fillStyle=colors[i];g.beginPath();g.roundRect(x0+22+i*(ww-55)/3,y0+120,(ww-65)/3,82,9);g.fill()}g.fillStyle="#dce1e9";for(let i=0;i<3;i++)g.fillRect(x0+22,y0+220+i*13,ww*(.8-i*.15),6);
+ }else{
+  g.fillStyle="#18233b";g.fillRect(0,0,w,h);g.strokeStyle="#ffffff24";g.lineWidth=1;for(let xx=0;xx<w;xx+=28){g.beginPath();g.moveTo(xx,0);g.lineTo(xx,h);g.stroke()}for(let yy=0;yy<h;yy+=28){g.beginPath();g.moveTo(0,yy);g.lineTo(w,yy);g.stroke()}const glow=g.createRadialGradient(w*.5,h*.5,5,w*.5,h*.5,w*.55);glow.addColorStop(0,"#d05fff88");glow.addColorStop(1,"#d05fff00");g.fillStyle=glow;g.fillRect(0,0,w,h);g.fillStyle="#fff";g.font="850 "+Math.min(100,w*.13)+"px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText("REFRACT",w/2,h/2);g.textAlign="start";
+ }
+ glass.source=sourceCanvas;glass.refresh?.();
+ }
 function dimensions(){return {w:glass.offsetWidth,h:glass.offsetHeight,sw:stage.clientWidth,sh:stage.clientHeight}}
 function setPosition(nx,ny){
  const d=dimensions();x=Math.max(0,Math.min(d.sw-d.w,nx));y=Math.max(0,Math.min(d.sh-d.h,ny));
