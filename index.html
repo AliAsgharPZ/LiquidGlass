@@ -40,21 +40,40 @@ function makeArtwork(){
  const back=document.createElement("canvas");back.width=Math.round(width*ratio);back.height=Math.round(height*ratio);
  const c=back.getContext("2d");c.scale(ratio,ratio);
  const bg=c.createLinearGradient(0,0,width,height);
- bg.addColorStop(0,mode?"#24172d":"#102b3d");bg.addColorStop(.52,mode?"#442b3d":"#173e50");bg.addColorStop(1,mode?"#111b2b":"#07121f");
+ bg.addColorStop(0,mode?"#27152d":"#081c35");bg.addColorStop(.38,mode?"#593044":"#123f56");bg.addColorStop(.72,mode?"#26345b":"#26365c");bg.addColorStop(1,mode?"#10182b":"#080f22");
  c.fillStyle=bg;c.fillRect(0,0,width,height);
+ // Session-random organic colour fields and optical filaments: the real glass shader bends these details.
+ let seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;
+ const rnd=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+ const palette=mode?["#ff7799","#f6b36c","#a58cff","#64d6c9","#e9e4ff"]:["#48e2d0","#68a8ff","#b18cff","#ffb66d","#f18dbb"];
+ for(let i=0;i<24;i++){
+  const bx=rnd()*width,by=rnd()*height,rx=35+rnd()*Math.min(width,height)*.23,ry=24+rnd()*Math.min(width,height)*.16;
+  c.save();c.translate(bx,by);c.rotate((rnd()-.5)*1.8);
+  const g=c.createRadialGradient(0,0,1,0,0,Math.max(rx,ry));g.addColorStop(0,palette[i%palette.length]+"88");g.addColorStop(.55,palette[i%palette.length]+"35");g.addColorStop(1,palette[i%palette.length]+"00");
+  c.fillStyle=g;c.beginPath();c.ellipse(0,0,rx,ry,rnd()*.7,0,Math.PI*2);c.fill();c.restore();
+ }
+ // Irregular luminous filaments make refraction visibly vary around each edge.
+ for(let i=0;i<34;i++){
+  const yy=rnd()*height,amp=5+rnd()*25,phase=rnd()*Math.PI*2,freq=.004+rnd()*.012;
+  c.beginPath();
+  for(let xx=0;xx<=width;xx+=5){const py=yy+Math.sin(xx*freq+phase)*amp+Math.sin(xx*freq*.43+phase*1.7)*amp*.42;if(xx===0)c.moveTo(xx,py);else c.lineTo(xx,py)}
+  c.strokeStyle=palette[i%palette.length]+(i%3?"30":"65");c.lineWidth=.6+rnd()*1.8;c.stroke();
+ }
  // Fine optical grid and coordinate marks.
  c.lineWidth=.65;c.strokeStyle=mode?"#f3c5d01a":"#b9e8f01c";
  for(let gx=0;gx<width;gx+=22){c.beginPath();c.moveTo(gx,0);c.lineTo(gx,height);c.stroke()}
  for(let gy=0;gy<height;gy+=22){c.beginPath();c.moveTo(0,gy);c.lineTo(width,gy);c.stroke()}
  // Colour fields behind the glass, deliberately detailed so refraction is visible.
  const blobs=mode?[
-  [width*.16,height*.18,Math.min(width,height)*.32,"#ff8b9b"],
-  [width*.86,height*.36,Math.min(width,height)*.29,"#c18aff"],
-  [width*.48,height*.84,Math.min(width,height)*.38,"#e8a36e"]
+  [width*.14,height*.22,Math.min(width,height)*.38,"#ff769e"],
+  [width*.86,height*.32,Math.min(width,height)*.34,"#ad83ff"],
+  [width*.51,height*.82,Math.min(width,height)*.43,"#ffbd75"],
+  [width*.72,height*.68,Math.min(width,height)*.24,"#63dfce"]
  ]:[
-  [width*.13,height*.2,Math.min(width,height)*.34,"#50d5d0"],
-  [width*.88,height*.32,Math.min(width,height)*.32,"#a18cff"],
-  [width*.48,height*.82,Math.min(width,height)*.39,"#f1a66e"]
+  [width*.12,height*.2,Math.min(width,height)*.4,"#3de0d0"],
+  [width*.88,height*.29,Math.min(width,height)*.36,"#7d9dff"],
+  [width*.48,height*.83,Math.min(width,height)*.44,"#ffb36b"],
+  [width*.72,height*.68,Math.min(width,height)*.24,"#dc83ff"]
  ];
  for(const [bx,by,r,col] of blobs){const g=c.createRadialGradient(bx,by,0,bx,by,r);g.addColorStop(0,col+"bb");g.addColorStop(.48,col+"55");g.addColorStop(1,col+"00");c.fillStyle=g;c.fillRect(bx-r,by-r,r*2,r*2)}
  // Thin concentric arcs and a technical target.
@@ -119,10 +138,14 @@ function buildScene(){
  scene=createGlassScene(kit,{width,height,pixelRatio:ratio,reducedMotion:reduce.matches});
  scene.setSource(source);
  const card=art.card;
- cardGlass=scene.addSurface(card,{dark:true,tintAmount:36});
+ cardGlass=scene.addSurface({...card,radius:[48,22,58,28]},{dark:false,tintAmount:62,tint:[.72,.88,1,.34],light:[0,-1]});
+ // A second, smaller optical island with a different hue and asymmetric contour.
+ scene.addSurface({x:width*.62,y:height*.39,width:width*.31,height:48,radius:[24,38,18,30]},
+  {dark:false,tintAmount:72,tint:[.82,.68,1,.28],light:[-.25,-.97]});
  x=width*.56;y=height*.205;
- lens=scene.addLens({x,y,width:Math.max(112,Math.min(164,width*.39)),magnification:1.48});
- scene.addSurface({x:18,y:height*.885,width:width-36,height:42,radius:21},{dark:true,tintAmount:28});
+ lens=scene.addLens({x,y,width:Math.max(112,Math.min(164,width*.39)),magnification:1.62},{lighting:true,shadow:true,light:[0,-1]});
+ scene.addSurface({x:18,y:height*.885,width:width-36,height:42,radius:[24,18,26,16]},
+  {dark:false,tintAmount:66,tint:[.72,.9,1,.3],light:[0,-1]});
  canvas.dataset.backend="skia-webgl";
  draw();
  status.textContent="SKIA · WEBGL · SHADER ACTIVE";
