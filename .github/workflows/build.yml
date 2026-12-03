@@ -26,7 +26,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Vendor production Skia adapter
         run: npm --prefix upstream/ports/npm run vendor
       - name: Install dependencies
