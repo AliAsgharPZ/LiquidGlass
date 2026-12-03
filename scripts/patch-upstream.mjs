@@ -2,17 +2,21 @@ import {readFile, writeFile} from 'node:fs/promises';
 
 const materialPath = 'upstream/ports/skia/material.mjs';
 const shaderPath = 'upstream/ports/skia/shaders.mjs';
+const enginePath = 'upstream/ports/npm/engine.mjs';
+const elementPath = 'upstream/ports/npm/element.mjs';
+const canvasEnginePath = 'upstream/ports/npm/canvas-engine.mjs';
 
 let material = await readFile(materialPath, 'utf8');
+material = material.replace('dark=false,tintAmount=50,materialize=1,reducedTransparency=0,increasedContrast=0,tint=null,', 'dark=false,tintAmount=50,materialize=1,reducedTransparency=0,increasedContrast=0,tint=null,\n  liquidStrength=1,centerBlur=.22,edgeThickness=1,shine=1,variant=\'regular\',');
 const oldBlur = 'uBlur:LAB_DETAIL_REACH*density,uDetailCross:1,';
-const newBlur = 'uBlur:2.4*density,uDetailCross:1,';
+const newBlur = 'uBlur:Math.max(0,centerBlur)*2.5*density,uDetailCross:1,';
 if (material.includes(oldBlur)) {
   material = material.replace(oldBlur, newBlur);
 } else if (!material.includes(newBlur)) {
   throw new Error('LiquidGlass patch: expected material blur setting was not found.');
 }
-const oldBand = 'uRadii:r,uRefractBand:.6*Math.max(...r),uRefractDepth:14*density,';
-const newBand = 'uRadii:r,uRefractBand:.6*limit,uRefractDepth:14*density,';
+const oldBand = 'uRadii:r,uRefractBand:.6*Math.max(...r),uRefractDepth:14*density*liquidStrength,';
+const newBand = 'uRadii:r,uRefractBand:.6*limit*edgeThickness,uRefractDepth:14*density*liquidStrength,';
 if (material.includes(oldBand)) {
   material = material.replace(oldBand, newBand);
 } else if (!material.includes(newBand)) {
@@ -29,4 +33,24 @@ if (shaders.includes(oldRest)) {
   throw new Error('LiquidGlass patch: expected resting refraction mask was not found.');
 }
 await writeFile(shaderPath, shaders);
-console.log('LiquidGlass material patch applied: soft interior scatter + full-perimeter refraction.');
+
+let engine = await readFile(enginePath, 'utf8');
+const variantGate = "  if (variant !== 'regular') return html('canvas-variant');";
+if (engine.includes(variantGate)) engine = engine.replace(variantGate, '');
+else if (!engine.includes("if (canvasFailed) return html('canvas-unavailable');")) throw new Error('LiquidGlass patch: engine variant gate not found.');
+await writeFile(enginePath, engine);
+
+let element = await readFile(elementPath, 'utf8');
+const drawCall = "ground: getComputedStyle(this).getPropertyValue('--liquid-glass-ground').trim() || '#000'});";
+const drawCallNew = "ground: getComputedStyle(this).getPropertyValue('--liquid-glass-ground').trim() || '#000',\n          liquidStrength: Number.parseFloat(getComputedStyle(this).getPropertyValue('--liquid-strength')) || 0,\n          centerBlur: Number.parseFloat(getComputedStyle(this).getPropertyValue('--liquid-blur')) || 0,\n          edgeThickness: Number.parseFloat(getComputedStyle(this).getPropertyValue('--liquid-edge')) || 0,\n          shine: Number.parseFloat(getComputedStyle(this).getPropertyValue('--liquid-shine')) || 0, variant: attrs.variant});";
+if (element.includes(drawCall)) element = element.replace(drawCall, drawCallNew);
+else if (!element.includes('centerBlur: Number.parseFloat')) throw new Error('LiquidGlass patch: element draw call not found.');
+await writeFile(elementPath, element);
+
+let canvasEngine = await readFile(canvasEnginePath, 'utf8');
+canvasEngine = canvasEngine.replace("reducedTransparency = 0, increasedContrast = 0, ground = '#000'}) {",
+  "reducedTransparency = 0, increasedContrast = 0, ground = '#000', liquidStrength = 1, centerBlur = .22, edgeThickness = 1, shine = 1, variant = 'regular'}) {");
+canvasEngine = canvasEngine.replace("{dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast}",
+  "{dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast, liquidStrength, centerBlur, edgeThickness, shine, variant}");
+await writeFile(canvasEnginePath, canvasEngine);
+\nconsole.log('LiquidGlass patch applied: shared shader optics, adjustable iOS-style controls, and subtle inner softness.');
