@@ -50,9 +50,13 @@ else if (!element.includes('centerBlur: Number.parseFloat')) throw new Error('Li
 await writeFile(elementPath, element);
 
 let canvasEngine = await readFile(canvasEnginePath, 'utf8');
-canvasEngine = canvasEngine.replace("reducedTransparency = 0, increasedContrast = 0, ground = '#000'}) {",
-  "reducedTransparency = 0, increasedContrast = 0, ground = '#000', liquidStrength = 1, centerBlur = .08, edgeThickness = 1, shine = 1, variant = 'regular'}) {");
-canvasEngine = canvasEngine.replace("radius: radius * dpr}, {dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast});",
-  "radius: radius * dpr}, {dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast, liquidStrength, centerBlur, edgeThickness, shine, variant});");
+const oldDrawSignature = "reducedTransparency = 0, increasedContrast = 0, ground = '#000'}) {";
+const newDrawSignature = "reducedTransparency = 0, increasedContrast = 0, ground = '#000', liquidStrength = 1, centerBlur = .08, edgeThickness = 1, shine = 1, variant = 'regular'}) {";
+if (canvasEngine.includes(oldDrawSignature)) canvasEngine = canvasEngine.replace(oldDrawSignature, newDrawSignature);
+else if (!canvasEngine.includes("liquidStrength = 1, centerBlur = .08")) throw new Error('LiquidGlass patch: canvas renderer draw signature not found.');
+const oldPainterCall = "radius: radius * dpr}, {dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast});";
+const newPainterCall = "radius: radius * dpr}, {dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast, liquidStrength, centerBlur, edgeThickness, shine, variant});";
+if (canvasEngine.includes(oldPainterCall)) canvasEngine = canvasEngine.replace(oldPainterCall, newPainterCall);
+else if (!canvasEngine.includes("increasedContrast, liquidStrength, centerBlur, edgeThickness, shine, variant")) throw new Error('LiquidGlass patch: CanvasKit painter call not found.');
 await writeFile(canvasEnginePath, canvasEngine);
 console.log('LiquidGlass patch applied: shared shader optics, adjustable iOS-style controls, and subtle inner softness.');
