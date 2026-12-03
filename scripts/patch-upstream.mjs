@@ -52,7 +52,7 @@ await writeFile(elementPath, element);
 let canvasEngine = await readFile(canvasEnginePath, 'utf8');
 canvasEngine = canvasEngine.replace("reducedTransparency = 0, increasedContrast = 0, ground = '#000'}) {",
   "reducedTransparency = 0, increasedContrast = 0, ground = '#000', liquidStrength = 1, centerBlur = .08, edgeThickness = 1, shine = 1, variant = 'regular'}) {");
-canvasEngine = canvasEngine.replace("{dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast}",
-  "{dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast, liquidStrength, centerBlur, edgeThickness, shine, variant}");
+canvasEngine = canvasEngine.replace("radius: radius * dpr}, {dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast});",
+  "radius: radius * dpr}, {dark, density: dpr, tintAmount: 50, tint, reducedTransparency, increasedContrast, liquidStrength, centerBlur, edgeThickness, shine, variant});");
 await writeFile(canvasEnginePath, canvasEngine);
 console.log('LiquidGlass patch applied: shared shader optics, adjustable iOS-style controls, and subtle inner softness.');
