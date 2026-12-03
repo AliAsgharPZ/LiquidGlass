@@ -124,6 +124,22 @@ input[type=range]{width:100%;accent-color:#a9c8ff}
    <input id="radius" type="range" min="0" max="90" value="30">
   </div>
   <div class="control">
+   <div class="control-head"><label for="liquid">Liquid intensity</label><span class="value" id="liquid-value">100%</span></div>
+   <input id="liquid" type="range" min="0" max="200" value="100">
+  </div>
+  <div class="control">
+   <div class="control-head"><label for="blur">Inner softness</label><span class="value" id="blur-value">8%</span></div>
+   <input id="blur" type="range" min="0" max="100" value="8">
+  </div>
+  <div class="control">
+   <div class="control-head"><label for="edge">Edge refraction</label><span class="value" id="edge-value">100%</span></div>
+   <input id="edge" type="range" min="0" max="200" value="100">
+  </div>
+  <div class="control">
+   <div class="control-head"><label for="shine">Highlights</label><span class="value" id="shine-value">100%</span></div>
+   <input id="shine" type="range" min="0" max="200" value="100">
+  </div>
+  <div class="control">
    <div class="control-head"><label>Shape</label></div>
    <div class="select-row"><button data-shape="rect" aria-pressed="true">Rectangle</button><button data-shape="capsule" aria-pressed="false">Capsule</button></div>
   </div>
@@ -208,6 +224,12 @@ sizeInput.addEventListener("input",()=>{
  document.querySelector("#size-value").textContent=w+" × "+h;setPosition(x,y);
 });
 radiusInput.addEventListener("input",()=>{const r=Number(radiusInput.value);glass.setAttribute("radius",r);document.querySelector("#radius-value").textContent=r+" px"});
+for(const [id,property,suffix] of [["liquid","--liquid-strength","%"],["blur","--liquid-blur","%"],["edge","--liquid-edge","%"],["shine","--liquid-shine","%"]]){
+ const input=document.querySelector("#"+id),value=document.querySelector("#"+id+"-value");
+ const apply=()=>{glass.style.setProperty(property,String(Number(input.value)/100));value.textContent=input.value+suffix;glass.refresh?.()};
+ input.addEventListener("input",apply);apply();
+}
+
 document.querySelectorAll("[data-shape]").forEach(btn=>btn.addEventListener("click",()=>{
  glass.setAttribute("shape",btn.dataset.shape);
  document.querySelectorAll("[data-shape]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
