@@ -128,7 +128,7 @@ function buildScene(){
  status.textContent="SKIA · WEBGL · SHADER ACTIVE";
 }
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*width/r.width,y:(e.clientY-r.top)*height/r.height}}
-function moveLens(nx,ny){const d=lens.bounds;widthNow=width;const maxX=Math.max(0,width-d.width),maxY=Math.max(0,height-d.width);x=Math.max(0,Math.min(maxX,nx));y=Math.max(0,Math.min(maxY,ny));lens.setBounds({x,y},now());draw()}
+function moveLens(nx,ny){const d=lens.bounds;const maxX=Math.max(0,width-d.width),maxY=Math.max(0,height-d.width);x=Math.max(0,Math.min(maxX,nx));y=Math.max(0,Math.min(maxY,ny));lens.setBounds({x,y},now());draw()}
 canvas.addEventListener("pointerdown",e=>{
  if(!scene||gesture)return;
  const p=point(e),b=cardGlass.bounds;
