@@ -13,9 +13,9 @@ body{background:#e9edf4}
 button,input{font:inherit}
 button{cursor:pointer}
 #scene{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden;background:#dce4ef;isolation:isolate}
-#wallpaper{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
-.wallpaper-wash{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#edf2f8a6 0%,#e8edf5a1 46%,#dfe6f0dc 100%);pointer-events:none}
-.phone{position:relative;width:min(100%,520px);height:100%;height:100dvh;margin:0 auto;overflow:hidden;background:transparent}
+#wallpaper{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.wallpaper-wash{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#edf2f8a6 0%,#e8edf5a1 46%,#dfe6f0dc 100%);pointer-events:none}
+.phone{position:relative;z-index:2;width:min(100%,520px);height:100%;height:100dvh;margin:0 auto;overflow:hidden;background:transparent}
 .status{height:58px;padding:13px 27px 0;display:flex;align-items:flex-start;justify-content:space-between;font-size:15px;font-weight:650;letter-spacing:-.02em;color:#151c2a}
 .status-right{display:flex;align-items:center;gap:6px}
 .status-right svg{display:block}
@@ -91,10 +91,10 @@ button{cursor:pointer}
  <header class="topbar"><h1 id="page-title">Recents</h1><button class="top-action" id="top-action">Edit</button></header>
  <div class="segment-wrap" id="segments"><div class="segment"><button class="active" data-filter="all">All</button><button data-filter="missed">Missed</button></div></div>
  <div class="search-wrap" id="search-wrap">
-  <div class="search-glass" id="search-glass" style="position:relative">
+  <liquid-glass class="search-glass" id="search-glass" style="position:relative">
    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8.8" cy="8.8" r="5.8"/><path d="m13.2 13.2 4 4"/></svg>
    <input id="search" type="search" placeholder="Search" autocomplete="off">
-  </div>
+  </liquid-glass>
  </div>
  <section class="list-area" id="list-area" aria-live="polite">
   <div class="section-label">Today</div>
@@ -107,13 +107,13 @@ button{cursor:pointer}
   <div class="key-grid" id="key-grid"></div>
   <button class="call-button" id="call-button" aria-label="Call"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 2.8a2 2 0 0 1-.6 1.9L7.7 9.7a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 1.9-.6l2.8.5a2 2 0 0 1 1.7 2.6Z"/></svg></button>
  </section>
- <nav class="tabbar" id="tabbar" aria-label="Phone tabs">
+ <liquid-glass class="tabbar" id="tabbar" role="navigation" aria-label="Phone tabs">
   <button class="tab active" data-tab="favorites"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg><span>Favorites</span></button>
   <button class="tab" data-tab="recents"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg><span>Recents</span></button>
   <button class="tab" data-tab="contacts"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.4 2.5-5.2 6-5.2s5.5 1.8 6 5.2M16 5.5a3 3 0 0 1 0 5.8M17 15c2.4.4 3.7 2 4 5"/></svg><span>Contacts</span></button>
   <button class="tab" data-tab="keypad"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="18" cy="5" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/><circle cx="6" cy="19" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><span>Keypad</span></button>
   <button class="tab" data-tab="voicemail"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="7.5" cy="12" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/></svg><span>Voicemail</span></button>
- </nav>
+ </liquid-glass>
 </div>
 </main>
 <script type="module">
