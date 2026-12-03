@@ -1,14 +1,5 @@
-const CACHE="liquidglass-offline-v1";
-const ASSETS=[
- "./","./index.html","./manifest.webmanifest","./icon.svg",
- "./vendor/liquidglass/ports/npm/index.mjs",
- "./vendor/liquidglass/ports/npm/element.mjs",
- "./vendor/liquidglass/ports/npm/engine.mjs",
- "./vendor/liquidglass/ports/npm/material.mjs",
- "./vendor/liquidglass/ports/npm/optics.mjs",
- "./vendor/liquidglass/ports/npm/canvaskit.mjs",
- "./vendor/liquidglass/ports/npm/vendor/skia/interaction.mjs"
-];
+const CACHE="liquidglass-offline-v2";
+const ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
