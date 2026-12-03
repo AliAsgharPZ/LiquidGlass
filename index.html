@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#11142a">\n<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#11142a">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Liquid Glass — Optics Lab</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
@@ -88,7 +89,8 @@ addEventListener("unhandledrejection",e=>{const s=document.querySelector("#state
 <script type="module">
 import "./vendor/liquidglass/ports/npm/index.mjs";
 const status=document.querySelector("#state");
-const glass=[document.querySelector("#main-glass"),document.querySelector("#lens-glass")];\nlet cacheReady=false;
+const glass=[document.querySelector("#main-glass"),document.querySelector("#lens-glass")];
+let cacheReady=false;
 function update(){
  const states=glass.map(el=>el.renderState);
  const lenses=states.filter(s=>s.optics==="lens").length;
