@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#11131b" />
+    <meta name="description" content="A real-time Liquid Glass shader demo powered by CanvasKit and Skia." />
+    <title>LiquidGlass — Shader Lab</title>
+  </head>
+  <body>
+    <canvas id="backdrop" aria-hidden="true"></canvas>
+    <div class="ambient" aria-hidden="true"></div>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="LiquidGlass home">
+          <span class="mark"><i></i><i></i><i></i></span>
+          <span>LIQUID<span class="wordmark-light">GLASS</span></span>
+        </a>
+        <div class="topbar-meta"><span class="live-dot"></span><span>SHADER LAB</span><span class="version">0.1.0</span></div>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">OPTICAL MATERIAL / CANVASKIT</p>
+        <h1>Light, shaped<br /><em>by glass.</em></h1>
+        <p class="intro-copy">A live material study. Real refraction, edge response and layered light — rendered by the upstream Skia shader, not a CSS approximation.</p>
+      </section>
+
+      <section class="workspace" aria-label="Liquid glass examples">
+        <div class="scene-label"><span>01 / MATERIAL STUDY</span><span>LIVE BACKDROP</span></div>
+        <div class="hero-panel">
+          <div class="hero-topline"><span>OPTICS / 001</span><span>REGULAR · DARK</span></div>
+          <div class="hero-content">
+            <div class="orbital-art" aria-hidden="true">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+              <div class="planet"></div><div class="planet-core"></div>
+            </div>
+            <div class="hero-copy">
+              <p class="eyebrow">TRANSMISSION STUDY</p>
+              <h2>Beyond<br />the surface.</h2>
+              <p>Transparency is not absence. It is the way light travels through form.</p>
+              <liquid-glass id="primary-glass" class="primary-glass" engine="canvas" shape="rect" radius="18" scheme="dark">
+                <button class="primary-action" type="button" id="explore">Explore material <span aria-hidden="true">↗</span></button>
+              </liquid-glass>
+            </div>
+          </div>
+          <div class="hero-footer"><span>FIG. 01 — REFRACTIVE SURFACE</span><span>SKIA RUNTIME EFFECT</span></div>
+        </div>
+
+        <div class="lower-grid">
+          <article class="info-card">
+            <div class="card-heading"><span>02 / LIGHT RESPONSE</span><span class="tiny-index">A</span></div>
+            <div class="spectrum" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="info-bottom"><div><h3>Edge &amp; depth</h3><p>Highlights respond to the underlying image.</p></div>
+              <liquid-glass engine="canvas" class="mini-glass" shape="capsule" scheme="dark"><span class="mini-label">OPTICAL LAYER</span></liquid-glass>
+            </div>
+          </article>
+          <article class="info-card data-card">
+            <div class="card-heading"><span>03 / RENDER PIPELINE</span><span class="tiny-index">B</span></div>
+            <div class="pipeline"><div class="pipeline-step"><span>01</span><b>Canvas source</b><small>Opaque backdrop</small></div><i></i><div class="pipeline-step"><span>02</span><b>CanvasKit</b><small>Skia runtime</small></div><i></i><div class="pipeline-step"><span>03</span><b>Fragment shader</b><small>Glass material</small></div></div>
+            <div class="status-row"><span class="status-indicator" id="status-indicator"></span><span id="render-status">INITIALIZING SHADER</span><span class="status-engine">ENGINE: CANVAS</span></div>
+          </article>
+        </div>
+      </section>
+      <footer class="footer"><span>LIQUIDGLASS / EXPERIMENTAL WEB PORT</span><span>POWERED BY SKIA + CANVASKIT</span></footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
