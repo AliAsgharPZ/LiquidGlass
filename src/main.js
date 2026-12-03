@@ -88,7 +88,7 @@ function reportState() {
     status.textContent = 'INITIALIZING CANVASKIT';
     statusDot.classList.remove('ready');
   }
-  requestAnimationFrame(reportState);
+  
 }
 
 paintBackdrop();
@@ -100,4 +100,11 @@ window.addEventListener('resize', () => {
 document.querySelector('#explore').addEventListener('click', () => {
   document.querySelector('#primary-glass').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
-requestAnimationFrame(reportState);
+
+
+const stateTimer = window.setInterval(() => {
+  const active = glassElements.some(element => element.renderState.engine === 'canvas' && element.renderState.optics === 'shader');
+  const failed = glassElements.every(element => element.renderState.reason === 'canvas-unavailable');
+  if (active || failed) window.clearInterval(stateTimer);
+  reportState();
+}, 300);
