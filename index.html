@@ -183,6 +183,7 @@ function dimensions(){return {w:glass.offsetWidth,h:glass.offsetHeight,sw:stage.
 function setPosition(nx,ny){
  const d=dimensions();x=Math.max(0,Math.min(d.sw-d.w,nx));y=Math.max(0,Math.min(d.sh-d.h,ny));
  glass.style.left=x+"px";glass.style.top=y+"px";glass.style.transform="none";
+ glass.refresh?.();
  readout.innerHTML="ENGINE: <b>"+(glass.renderState?.engine||"HTML").toUpperCase()+"</b><br>OPTICS: <b>"+(glass.renderState?.optics||"LOADING").toUpperCase()+"</b><br>POSITION: "+Math.round(x)+" / "+Math.round(y);
 }
 function center(){const d=dimensions();setPosition((d.sw-d.w)/2,(d.sh-d.h)/2)}
