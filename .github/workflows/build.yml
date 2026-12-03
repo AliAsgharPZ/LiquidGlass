@@ -1,0 +1,42 @@
+name: Build LiquidGlass demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout demo
+        uses: actions/checkout@v4
+      - name: Checkout upstream shader source
+        uses: actions/checkout@v4
+        with:
+          repository: shayann07/liquidglass
+          ref: main
+          path: upstream
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Vendor production Skia adapter
+        run: npm --prefix upstream/ports/npm run vendor
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build static demo
+        run: npm run build
+      - name: Upload built demo
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquidglass-demo
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
