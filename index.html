@@ -1,68 +1,76 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#11131b" />
-    <meta name="description" content="A real-time Liquid Glass shader demo powered by CanvasKit and Skia." />
-    <title>LiquidGlass — Shader Lab</title>
-  </head>
-  <body>
-    <canvas id="backdrop" aria-hidden="true"></canvas>
-    <div class="ambient" aria-hidden="true"></div>
-    <main class="app-shell">
-      <header class="topbar">
-        <a class="wordmark" href="#" aria-label="LiquidGlass home">
-          <span class="mark"><i></i><i></i><i></i></span>
-          <span>LIQUID<span class="wordmark-light">GLASS</span></span>
-        </a>
-        <div class="topbar-meta"><span class="live-dot"></span><span>SHADER LAB</span><span class="version">0.1.0</span></div>
-      </header>
-
-      <section class="intro">
-        <p class="eyebrow">OPTICAL MATERIAL / CANVASKIT</p>
-        <h1>Light, shaped<br /><em>by glass.</em></h1>
-        <p class="intro-copy">A live material study. Real refraction, edge response and layered light — rendered by the upstream Skia shader, not a CSS approximation.</p>
-      </section>
-
-      <section class="workspace" aria-label="Liquid glass examples">
-        <div class="scene-label"><span>01 / MATERIAL STUDY</span><span>LIVE BACKDROP</span></div>
-        <div class="hero-panel">
-          <div class="hero-topline"><span>OPTICS / 001</span><span>REGULAR · DARK</span></div>
-          <div class="hero-content">
-            <div class="orbital-art" aria-hidden="true">
-              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-              <div class="planet"></div><div class="planet-core"></div>
-            </div>
-            <div class="hero-copy">
-              <p class="eyebrow">TRANSMISSION STUDY</p>
-              <h2>Beyond<br />the surface.</h2>
-              <p>Transparency is not absence. It is the way light travels through form.</p>
-              <liquid-glass id="primary-glass" class="primary-glass" engine="canvas" shape="rect" radius="18" scheme="dark">
-                <button class="primary-action" type="button" id="explore">Explore material <span aria-hidden="true">↗</span></button>
-              </liquid-glass>
-            </div>
-          </div>
-          <div class="hero-footer"><span>FIG. 01 — REFRACTIVE SURFACE</span><span>SKIA RUNTIME EFFECT</span></div>
-        </div>
-
-        <div class="lower-grid">
-          <article class="info-card">
-            <div class="card-heading"><span>02 / LIGHT RESPONSE</span><span class="tiny-index">A</span></div>
-            <div class="spectrum" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-            <div class="info-bottom"><div><h3>Edge &amp; depth</h3><p>Highlights respond to the underlying image.</p></div>
-              <liquid-glass engine="canvas" class="mini-glass" shape="capsule" scheme="dark"><span class="mini-label">OPTICAL LAYER</span></liquid-glass>
-            </div>
-          </article>
-          <article class="info-card data-card">
-            <div class="card-heading"><span>03 / RENDER PIPELINE</span><span class="tiny-index">B</span></div>
-            <div class="pipeline"><div class="pipeline-step"><span>01</span><b>Canvas source</b><small>Opaque backdrop</small></div><i></i><div class="pipeline-step"><span>02</span><b>CanvasKit</b><small>Skia runtime</small></div><i></i><div class="pipeline-step"><span>03</span><b>Fragment shader</b><small>Glass material</small></div></div>
-            <div class="status-row"><span class="status-indicator" id="status-indicator"></span><span id="render-status">INITIALIZING SHADER</span><span class="status-engine">ENGINE: CANVAS</span></div>
-          </article>
-        </div>
-      </section>
-      <footer class="footer"><span>LIQUIDGLASS / EXPERIMENTAL WEB PORT</span><span>POWERED BY SKIA + CANVASKIT</span></footer>
-    </main>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10121a">
+<title>LiquidGlass — Android single-file test</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f7f8fc;background:#10121a}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#10121a}body{min-height:100svh;overflow-x:hidden}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;min-height:100svh;padding:max(24px,env(safe-area-inset-top)) 20px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+header,.hero,.panel,.controls,#status,footer{width:min(100%,560px)}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 42px}.brand{font-size:13px;letter-spacing:.18em;font-weight:800}.pill{font-size:10px;letter-spacing:.1em;color:#d9def0;border:1px solid #ffffff25;border-radius:99px;padding:8px 11px;background:#ffffff0b}
+.eyebrow{font-size:10px;letter-spacing:.2em;color:#c5c9d7;text-transform:uppercase}.hero h1{font-size:clamp(38px,10vw,58px);line-height:.98;letter-spacing:-.06em;margin:12px 0}.sub{font-size:14px;line-height:1.65;color:#aeb4c5;max-width:390px;margin-bottom:26px}
+.panel{border:1px solid #ffffff20;border-radius:28px;padding:22px;background:#ffffff09;box-shadow:0 24px 80px #0003}.panel h2{font-size:13px;font-weight:650;margin:0 0 17px;color:#e8eaf2}
+.glass-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+liquid-glass{color:white;font-size:14px;font-weight:650;--liquid-glass-ground:#11131b}.glass-content{display:flex;align-items:center;gap:10px;padding:14px 19px;min-height:52px}.dot{width:8px;height:8px;border-radius:50%;background:#a7d8ff;box-shadow:0 0 15px #8acbff}
+.card{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{border:1px solid #ffffff1c;background:#ffffff0b;border-radius:18px;padding:16px;min-height:98px}.tile small{color:#aeb4c5;font-size:10px;letter-spacing:.1em}.tile strong{display:block;font-size:21px;letter-spacing:-.04em;margin-top:12px}
+.controls{margin-top:14px;display:flex;gap:9px;flex-wrap:wrap}button{border:1px solid #ffffff30;border-radius:13px;background:#ffffff12;color:white;padding:12px 14px;font:600 12px inherit}button:active{background:#ffffff28}
+#status{margin-top:14px;color:#b9c0d2;font:11px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}footer{margin-top:auto;padding-top:32px;color:#9097aa;font-size:10px;line-height:1.6}
+@media(min-width:520px){main{padding-top:40px}.panel{padding:28px}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main>
+<header><div class="brand">LIQUIDGLASS</div><div class="pill">ANDROID DEVICE TEST</div></header>
+<section class="hero"><div class="eyebrow">PRODUCTION SHADER · CANVASKIT</div><h1>Light, shaped<br>by glass.</h1><p class="sub">A single-file test of the original Skia material renderer. The glass refracts a live canvas source — this is not the CSS fallback.</p></section>
+<section class="panel">
+<h2>Interactive material</h2>
+<div class="glass-row">
+<liquid-glass id="glassA" engine="canvas" shape="capsule" interactive><span class="glass-content"><span class="dot"></span>Explore material</span></liquid-glass>
+<liquid-glass id="glassB" engine="canvas" shape="capsule" interactive><span class="glass-content">•••</span></liquid-glass>
+</div>
+<div class="card">
+<div class="tile"><small>RENDERER</small><strong>Skia</strong></div><div class="tile"><small>OPTICS</small><strong>Shader</strong></div>
+<div class="tile"><small>REFRACTION</small><strong>Live</strong></div><div class="tile"><small>ENGINE</small><strong>CanvasKit</strong></div>
+</div>
+</section>
+<div class="controls"><button id="move">Move background</button><button id="scheme">Light / dark scene</button><button id="refresh">Refresh source</button></div>
+<div id="status">Loading production renderer…</div>
+<footer>Everything belonging to the demo UI, styles and application logic is in this HTML file. The upstream renderer and its 7.3 MB WASM runtime are loaded from public CDNs, so internet access is required. Test in current Chrome or Samsung Internet with WebGL enabled.</footer>
+</main>
+<script type="module">
+const status=document.querySelector('#status'),canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d',{alpha:false});
+let phase=0,light=false;
+function paint(){
+ const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px'}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,light?'#e7e9f4':'#171a2a');bg.addColorStop(1,light?'#aab8d5':'#090b13');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const blobs=[['#6f7dff',w*.22+Math.sin(phase)*35,h*.25,Math.min(w,h)*.32],['#d477bd',w*.82-Math.cos(phase*.8)*30,h*.43,Math.min(w,h)*.27],['#50c9c4',w*.42,h*.86-Math.sin(phase*.7)*25,Math.min(w,h)*.29],['#f1b56b',w*.91,h*.91,Math.min(w,h)*.13]];
+ for(const [color,x,y,r] of blobs){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.globalAlpha=light?.58:.72;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
+ for(let i=0;i<34;i++){const x=(i*97+phase*18)%w,y=(i*173)%h;ctx.fillStyle=light?'#ffffff38':'#ffffff29';ctx.beginPath();ctx.arc(x,y,(i%3)+.5,0,Math.PI*2);ctx.fill()}
+}
+paint();
+try{
+ const [{configureCanvasKit},{default:CanvasKitInit}]=await Promise.all([
+  import('https://esm.sh/@shayxo.dev/liquidglass'),
+  import('https://esm.sh/canvaskit-wasm@0.42.0')
+ ]);
+ configureCanvasKit({init:CanvasKitInit,locateFile:()=> 'https://cdn.jsdelivr.net/npm/canvaskit-wasm@0.42.0/bin/canvaskit.wasm'});
+ const a=document.querySelector('#glassA'),b=document.querySelector('#glassB');a.source=canvas;b.source=canvas;
+ await new Promise(r=>setTimeout(r,1200));a.refresh();b.refresh();
+ const check=()=>{const x=a.getAttribute('data-optics'),y=b.getAttribute('data-optics');status.textContent=x==='shader'&&y==='shader'?'CanvasKit production shader active · Skia':'Renderer state: '+x+' / '+y+' · if not shader, check WebGL and network access'};
+ setTimeout(check,1800);
+}catch(e){status.textContent='Renderer failed: '+(e?.message||String(e))+' · Check internet access and reload.';console.error(e)}
+function refresh(){paint();document.querySelectorAll('liquid-glass').forEach(x=>x.refresh())}
+document.querySelector('#move').addEventListener('click',()=>{phase+=1.35;refresh()});
+document.querySelector('#scheme').addEventListener('click',()=>{light=!light;refresh()});
+document.querySelector('#refresh').addEventListener('click',refresh);
+addEventListener('resize',refresh);
+</script>
+</body>
 </html>
