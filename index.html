@@ -87,7 +87,7 @@ addEventListener("error",e=>{const s=document.querySelector("#state");if(s){s.cl
 addEventListener("unhandledrejection",e=>{const s=document.querySelector("#state");if(s){s.className="bad";s.textContent="LOAD ERROR · "+String(e.reason?.message||e.reason||"unknown").slice(0,65)}});
 </script>
 <script type="module">
-import "./vendor/liquidglass/ports/npm/index.mjs";
+import "./upstream/ports/npm/index.mjs";
 const status=document.querySelector("#state");
 const glass=[document.querySelector("#main-glass"),document.querySelector("#lens-glass")];
 let cacheReady=false;
