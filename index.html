@@ -88,20 +88,20 @@ addEventListener("unhandledrejection",e=>{const s=document.querySelector("#state
 <script type="module">
 import "./vendor/liquidglass/ports/npm/index.mjs";
 const status=document.querySelector("#state");
-const glass=[document.querySelector("#main-glass"),document.querySelector("#lens-glass")];
+const glass=[document.querySelector("#main-glass"),document.querySelector("#lens-glass")];\nlet cacheReady=false;
 function update(){
  const states=glass.map(el=>el.renderState);
  const lenses=states.filter(s=>s.optics==="lens").length;
  const frost=states.filter(s=>s.optics==="frost").length;
- if(lenses===glass.length){status.className="ok";status.textContent="OFFLINE READY · LIVE SVG REFRACTION"}
- else if(lenses>0){status.className="ok";status.textContent="OFFLINE READY · "+lenses+" LENS / "+frost+" FROST"}
- else{status.className="";status.textContent="OFFLINE READY · FROSTED OPTICS"}
+ if(lenses===glass.length){status.className="ok";status.textContent="LIVE SVG REFRACTION"+(cacheReady?" · OFFLINE CACHED":" · CACHING OFFLINE")}
+ else if(lenses>0){status.className="ok";status.textContent=lenses+" LENS / "+frost+" FROST"+(cacheReady?" · OFFLINE CACHED":" · CACHING OFFLINE")}
+ else{status.className="";status.textContent="FROSTED OPTICS"+(cacheReady?" · OFFLINE CACHED":" · CACHING OFFLINE")}
 }
 const observer=new MutationObserver(update);
 for(const el of glass)observer.observe(el,{attributes:true,attributeFilter:["data-optics","data-engine"]});
 setTimeout(update,100);
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
- navigator.serviceWorker.register("./sw.js").catch(e=>{status.className="bad";status.textContent="OFFLINE CACHE ERROR · "+e.message.slice(0,40)});
+ navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{cacheReady=true;update()}).catch(e=>{status.className="bad";status.textContent="OFFLINE CACHE ERROR · "+e.message.slice(0,40)});
 }
 </script>
 </body>
