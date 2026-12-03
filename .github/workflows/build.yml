@@ -1,4 +1,4 @@
-name: Build LiquidGlass demo
+name: Build and deploy LiquidGlass demo
 
 on:
   push:
@@ -30,12 +30,26 @@ jobs:
         run: npm --prefix upstream/ports/npm run vendor
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Build static demo
-        run: npm run build
-      - name: Upload built demo
-        uses: actions/upload-artifact@v4
+      - name: Build static demo for GitHub Pages
+        run: npm run build -- --base=/LiquidGlass/
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: liquidglass-demo
           path: dist/
-          if-no-files-found: error
-          retention-days: 14
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
