@@ -107,7 +107,7 @@ input[type=range]{width:100%;accent-color:#a9c8ff}
     <div class="ui-window"><div class="ui-top"><i></i><i></i><i></i></div><div class="ui-content"><small>OVERVIEW / DASHBOARD</small><h3>Your space, in focus.</h3><div class="ui-cards"><div class="ui-card"></div><div class="ui-card"></div><div class="ui-card"></div></div><div class="ui-lines"><i></i><i></i><i></i></div></div></div>
    </div>
    <div class="scene" id="scene-grid" hidden><div class="grid-orb"></div><div class="grid-word">REFRACT</div></div>
-   <liquid-glass id="glass" class="drag-glass" engine="html" variant="regular" shape="rect" radius="30" scheme="light" tabindex="0" role="img" aria-label="Draggable liquid glass lens">
+   <liquid-glass id="glass" class="drag-glass" engine="canvas" variant="regular" shape="rect" radius="30" scheme="light" tabindex="0" role="img" aria-label="Draggable liquid glass lens">
     <div class="drag-content"><small>DRAG TO EXPLORE</small><strong>Liquid Glass</strong><span>Move me over the content</span></div>
    </liquid-glass>
    <div class="drag-hint">DRAG THE GLASS · TOUCH OR MOUSE</div>
@@ -135,7 +135,7 @@ input[type=range]{width:100%;accent-color:#a9c8ff}
    <div class="control-head"><label>Appearance</label></div>
    <div class="select-row"><button data-scheme="light" aria-pressed="true">Light</button><button data-scheme="dark" aria-pressed="false">Dark</button></div>
   </div>
-  <div class="readout" id="readout">ENGINE: <b>HTML</b><br>OPTICS: <b>DETECTING…</b><br>POSITION: CENTER</div>
+  <div class="readout" id="readout">ENGINE: <b>CANVAS</b><br>OPTICS: <b>DETECTING…</b><br>POSITION: CENTER</div>
   <p class="note">Move the material over different kinds of content. Size, shape and material changes apply instantly. Dragging works with mouse and touch.</p>
  </aside>
 </section>
@@ -186,14 +186,15 @@ function setPosition(nx,ny){
  readout.innerHTML="ENGINE: <b>"+(glass.renderState?.engine||"HTML").toUpperCase()+"</b><br>OPTICS: <b>"+(glass.renderState?.optics||"LOADING").toUpperCase()+"</b><br>POSITION: "+Math.round(x)+" / "+Math.round(y);
 }
 function center(){const d=dimensions();setPosition((d.sw-d.w)/2,(d.sh-d.h)/2)}
-glass.addEventListener("pointerdown",e=>{
+stage.addEventListener("pointerdown",e=>{
+ if(!e.composedPath().includes(glass))return;
  if(e.button!==undefined&&e.button!==0)return;
  dragging=true;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;originX=x;originY=y;
- glass.setPointerCapture(pointerId);glass.style.cursor="grabbing";e.preventDefault();
+ stage.setPointerCapture(pointerId);glass.style.cursor="grabbing";e.preventDefault();
 });
-glass.addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pointerId)return;setPosition(originX+e.clientX-startX,originY+e.clientY-startY)});
-function endDrag(e){if(!dragging)return;dragging=false;glass.style.cursor="grab";if(pointerId!==null&&glass.hasPointerCapture(pointerId))glass.releasePointerCapture(pointerId);pointerId=null}
-glass.addEventListener("pointerup",endDrag);glass.addEventListener("pointercancel",endDrag);
+stage.addEventListener("pointermove",e=>{if(!dragging||e.pointerId!==pointerId)return;setPosition(originX+e.clientX-startX,originY+e.clientY-startY)});
+function endDrag(e){if(!dragging||e.pointerId!==pointerId)return;dragging=false;glass.style.cursor="grab";if(pointerId!==null&&stage.hasPointerCapture(pointerId))stage.releasePointerCapture(pointerId);pointerId=null}
+stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);
 glass.addEventListener("keydown",e=>{const step=e.shiftKey?30:10;let dx=0,dy=0;if(e.key==="ArrowLeft")dx=-step;else if(e.key==="ArrowRight")dx=step;else if(e.key==="ArrowUp")dy=-step;else if(e.key==="ArrowDown")dy=step;else return;e.preventDefault();setPosition(x+dx,y+dy)});
 document.querySelector("#reset").addEventListener("click",center);
 document.querySelectorAll("[data-scene]").forEach(btn=>btn.addEventListener("click",()=>{
