@@ -15,7 +15,7 @@ if (material.includes(oldBlur)) {
 } else if (!material.includes(newBlur)) {
   throw new Error('LiquidGlass patch: expected material blur setting was not found.');
 }
-const oldBand = 'uRadii:r,uRefractBand:.6*Math.max(...r),uRefractDepth:14*density*liquidStrength,';
+const oldBand = 'uRadii:r,uRefractBand:.6*Math.max(...r),uRefractDepth:14*density,';
 const newBand = 'uRadii:r,uRefractBand:.6*limit*edgeThickness,uRefractDepth:14*density*liquidStrength,';
 if (material.includes(oldBand)) {
   material = material.replace(oldBand, newBand);
