@@ -47,7 +47,7 @@ h1 span{background:linear-gradient(100deg,#fff 5%,#b5d8ff 48%,#f3baff 88%);-webk
 footer{max-width:900px;margin:26px auto 0;color:#aab2ce80;font:10px ui-monospace,monospace;letter-spacing:.04em;text-align:center}
 @media(max-width:600px){header{padding:18px 17px 8px}.brand-mark{width:34px;height:34px}.brand-name{font-size:11px}#state{font-size:8px;padding:8px 9px}main{padding:42px 17px 48px}.lede{font-size:13px}.demo{min-height:420px;margin-top:35px}.backplate{height:290px;width:86vw;border-radius:28px}.glass-card{width:88vw;min-height:285px;padding:21px;border-radius:28px}.card-title{margin-top:48px}.lens{right:-2%;bottom:-3%}.instruction{font-size:9px}.samples{grid-template-columns:1fr;gap:9px}.sample{min-height:0;padding:14px}.sample p{font-size:11px}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/canvaskit-wasm@0.42.0/bin/canvaskit.js"></script>
+<link rel="manifest" href="./manifest.webmanifest">
 </head>
 <body>
 <div id="stage">
@@ -62,23 +62,23 @@ footer{max-width:900px;margin:26px auto 0;color:#aab2ce80;font:10px ui-monospace
  <p class="lede">A live optical surface over a high-contrast test scene. Look at the grid, lettering and light streaks bending through the glass — this is the refraction layer, not a frosted CSS card.</p>
  <section class="demo" aria-label="Liquid glass demonstration">
   <div class="backplate"><div class="plate-label">REFRACTION TEST FIELD · 01</div></div>
-  <liquid-glass id="main-glass" class="glass-card" engine="canvas" variant="regular" shape="rect" radius="34" scheme="light" interactive>
+  <liquid-glass id="main-glass" class="glass-card" engine="html" variant="regular" shape="rect" radius="34" scheme="light" interactive>
    <div class="card-top"><span class="pill">OPTICAL MATERIAL / 01</span><span class="card-icon">✳</span></div>
    <div class="card-title">Light, bent<br>into shape.</div>
    <div class="card-copy">Move your eyes across the edge. The background is sampled and refracted by the production shader.</div>
    <div class="card-bottom"><span class="mini">Refraction</span><span class="mini">Edge highlights</span><span class="mini">Soft scatter</span></div>
   </liquid-glass>
-  <liquid-glass id="lens-glass" class="lens" engine="canvas" variant="regular" shape="capsule" scheme="light" interactive>
+  <liquid-glass id="lens-glass" class="lens" engine="html" variant="regular" shape="capsule" scheme="light" interactive>
    <div class="lens-inner"><div class="cross"></div><strong>1.50×</strong><small>glass lens</small></div>
   </liquid-glass>
   <div class="instruction">THE LARGE PANEL AND ROUND LENS ARE LIVE GLASS SURFACES</div>
  </section>
  <section class="samples">
-  <article class="sample"><b><i class="dot"></i>Production shader</b><p>CanvasKit renderer · GlassStyle.inApp · not a CSS backdrop-filter imitation.</p></article>
+  <article class="sample"><b><i class="dot"></i>Production shader</b><p>Local SVG refraction engine · production geometry · no CDN or WASM download.</p></article>
   <article class="sample"><b><i class="dot"></i>Visible test pattern</b><p>Fine grid, bright ribbons and color fields make displacement easier to see.</p></article>
-  <article class="sample"><b><i class="dot"></i>Live source</b><p>The canvas behind the material animates continuously and feeds both glass surfaces.</p></article>
+  <article class="sample"><b><i class="dot"></i>Live source</b><p>The page behind the material remains live; the local lens map bends it in Chromium.</p></article>
  </section>
- <footer>UPSTREAM: SHAYANN07 / LIQUIDGLASS · CANVASKIT + WEBGL · CDN REQUIRED</footer>
+ <footer>UPSTREAM: SHAYANN07 / LIQUIDGLASS · LOCAL SVG LENSING · NO CDN</footer>
 </main>
 </div>
 <script>
@@ -86,52 +86,23 @@ addEventListener("error",e=>{const s=document.querySelector("#state");if(s){s.cl
 addEventListener("unhandledrejection",e=>{const s=document.querySelector("#state");if(s){s.className="bad";s.textContent="LOAD ERROR · "+String(e.reason?.message||e.reason||"unknown").slice(0,65)}});
 </script>
 <script type="module">
-const status=document.querySelector("#state"),art=document.querySelector("#art");
+import "./vendor/liquidglass/ports/npm/index.mjs";
+const status=document.querySelector("#state");
 const glass=[document.querySelector("#main-glass"),document.querySelector("#lens-glass")];
-const kitBase="https://cdn.jsdelivr.net/npm/canvaskit-wasm@0.42.0/bin/";
-function paint(t=0){
- const dpr=Math.min(devicePixelRatio||1,2),w=innerWidth,h=Math.max(innerHeight,document.querySelector("#stage").scrollHeight);
- if(art.width!==Math.round(w*dpr)||art.height!==Math.round(h*dpr)){art.width=Math.round(w*dpr);art.height=Math.round(h*dpr)}
- const c=art.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
- const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,"#151e56");g.addColorStop(.24,"#6549a4");g.addColorStop(.49,"#d44f91");g.addColorStop(.73,"#f08b62");g.addColorStop(1,"#e8c66c");c.fillStyle=g;c.fillRect(0,0,w,h);
- const blob=(x,y,r,a,b)=>{const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,a);q.addColorStop(.55,b);q.addColorStop(1,"transparent");c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)};
- blob(w*(.18+.025*Math.sin(t*.0003)),h*.2,w*.48,"#60eaffdd","#45a6ff55");blob(w*(.82+.025*Math.cos(t*.00025)),h*.42,w*.43,"#ffb0e7e8","#ed4eaa44");blob(w*.48,h*.79,w*.54,"#ffe7a9dd","#ff8b5a44");
- c.save();c.lineWidth=1;
- for(let x=0;x<w;x+=18){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.strokeStyle="rgba(255,255,255,.16)";c.stroke()}
- for(let y=0;y<h;y+=18){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.strokeStyle="rgba(255,255,255,.16)";c.stroke()}
- c.restore();
- for(let i=0;i<17;i++){const y=h*(.12+i*.045)+Math.sin(t*.0007+i)*13;c.beginPath();for(let x=-10;x<=w+10;x+=4){const yy=y+Math.sin(x*.012+i*.7+t*.0005)*15+Math.sin(x*.027+i)*5;if(x===-10)c.moveTo(x,yy);else c.lineTo(x,yy)}c.strokeStyle="rgba(255,255,255,"+(.2+(i%4)*.08)+")";c.lineWidth=1.2+(i%3)*.6;c.stroke()}
- // Crisp high-contrast markers make the bend at the glass boundary easy to spot.
- for(let i=0;i<9;i++){const x=w*(.08+i*.105),y=h*(.31+(i%3)*.13);c.fillStyle="rgba(255,255,255,.8)";c.fillRect(x,y,3,36);c.fillStyle="rgba(15,18,44,.7)";c.fillRect(x+4,y,3,36)}
+function update(){
+ const states=glass.map(el=>el.renderState);
+ const lenses=states.filter(s=>s.optics==="lens").length;
+ const frost=states.filter(s=>s.optics==="frost").length;
+ if(lenses===glass.length){status.className="ok";status.textContent="OFFLINE READY · LIVE SVG REFRACTION"}
+ else if(lenses>0){status.className="ok";status.textContent="OFFLINE READY · "+lenses+" LENS / "+frost+" FROST"}
+ else{status.className="";status.textContent="OFFLINE READY · FROSTED OPTICS"}
 }
-async function boot(){
- try{
-  status.textContent="LOADING SHADER MODULE…";
-  const mod=await import("https://cdn.jsdelivr.net/gh/shayann07/liquidglass@9effb52bcb9d36e8048666b935f9d4ac46b99b47/ports/npm/index.mjs");
-  mod.configureCanvasKit({locateFile:file=>kitBase+file});
-  paint();
-  for(const el of glass)el.source=art;
-  status.textContent="CANVASKIT STARTING…";
-  const started=Date.now();
-  const poll=setInterval(()=>{
-   const states=glass.map(el=>el.renderState||{engine:"html",optics:"flat",reason:"component-not-registered"});
-   if(states.every(s=>s.engine==="canvas"&&s.optics==="shader")){
-    status.className="ok";status.textContent="LIVE · PRODUCTION SHADER";clearInterval(poll)
-   }else if(states.some(s=>s.reason==="canvas-unavailable")){
-    status.className="bad";status.textContent="SHADER UNAVAILABLE · "+(states.find(s=>s.reason)?.reason||"CanvasKit failed");clearInterval(poll)
-   }else if(Date.now()-started>25000){
-    status.className="bad";status.textContent="TIMEOUT · "+(states.find(s=>s.reason)?.reason||"check CDN / WASM access");clearInterval(poll)
-   }else{
-    status.textContent="INITIALIZING · "+(states.find(s=>s.reason)?.reason||"CANVASKIT")
-   }
-  },350);
-  let last=0;
-  function frame(t){if(t-last>80){paint(t);glass.forEach(el=>el.refresh?.());last=t}requestAnimationFrame(frame)}
-  requestAnimationFrame(frame);
- }catch(e){status.className="bad";status.textContent="BOOT ERROR · "+String(e?.message||e).slice(0,75);console.error(e)}
+const observer=new MutationObserver(update);
+for(const el of glass)observer.observe(el,{attributes:true,attributeFilter:["data-optics","data-engine"]});
+setTimeout(update,100);
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+ navigator.serviceWorker.register("./sw.js").catch(e=>{status.className="bad";status.textContent="OFFLINE CACHE ERROR · "+e.message.slice(0,40)});
 }
-addEventListener("resize",()=>{paint();glass.forEach(el=>el.refresh?.())});
-boot();
 </script>
 </body>
 </html>
