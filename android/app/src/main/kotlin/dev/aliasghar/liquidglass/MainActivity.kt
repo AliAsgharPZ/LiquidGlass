@@ -195,7 +195,7 @@ private fun GlassPanel(style: GlassStyle, modifier: Modifier = Modifier, content
 private fun PresetChip(label: String, active: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.clip(CircleShape)
-            .glassEffect(if (active) Glass.Regular.interactive() else Glass.Chrome, CircleShape)
+            .glassEffect(if (active) Glass.Regular.interactive() else Glass(GlassStyle.Chrome), CircleShape)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
