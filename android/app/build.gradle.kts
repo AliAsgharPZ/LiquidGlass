@@ -13,7 +13,7 @@ kotlin {
 
 android {
     namespace = "dev.aliasghar.liquidglass"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "dev.aliasghar.liquidglass"
