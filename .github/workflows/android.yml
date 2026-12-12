@@ -29,7 +29,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.5.1"
+          gradle-version: "9.6.0"
       - name: Assemble installable APKs
         run: gradle -p android :app:assembleDebug :app:assembleRelease
       - uses: actions/upload-artifact@v4
