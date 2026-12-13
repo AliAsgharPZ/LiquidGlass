@@ -76,7 +76,7 @@ private fun Playground() {
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Ground)) {
-        val pinnedHeight = maxHeight * .36f
+        val pinnedHeight = maxHeight * (1f / 3f)
         Box(Modifier.fillMaxWidth().height(pinnedHeight).align(Alignment.TopCenter)) {
             if (photo != null) Image(photo!!, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             OpticalBackdrop(Modifier.fillMaxSize(), mode, motion, onMotion = { motion = it }, photoMode = photo != null)
