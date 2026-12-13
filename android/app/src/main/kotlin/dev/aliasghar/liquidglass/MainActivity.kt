@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,15 +101,18 @@ private fun Playground() {
                     Chip("Photo", photo != null, Modifier.weight(1f)) { photoPicker.launch("image/*") }
                     Chip("Reset", false, Modifier.weight(1f)) { photo = null; mode = 0 }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    swatches.forEach { color ->
-                        Box(Modifier.weight(1f).height(19.dp).clip(CircleShape)
-                            .background(color).clickable { tintColor = color; glassStyle = glassStyle.copy(tint = color.copy(alpha = glassStyle.tint.alpha)) })
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    swatches.take(6).forEach { color ->
+                        Box(Modifier.size(19.dp).clip(CircleShape).background(color).clickable {
+                            tintColor = color
+                            glassStyle = glassStyle.copy(tint = color.copy(alpha = glassStyle.tint.alpha))
+                        })
                     }
-                    Chip("Chaos", mode == 0) { mode = 0 }
-                    Chip("Prism", mode == 1) { mode = 1 }
-                    Chip("Flow", mode == 2) { mode = 2 }
-                    Chip("Grid", mode == 3) { mode = 3 }
+                    Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf("Chaos", "Aurora", "Neon", "Sunset", "Candy", "Ocean", "Prism", "Flow", "Grid", "Spectrum").forEachIndexed { index, name ->
+                            Chip(name, mode == index, Modifier.width(67.dp)) { mode = index }
+                        }
+                    }
                 }
             }
         }
@@ -246,12 +250,19 @@ private fun OpticalBackdrop(
         val h = size.height
         val palette = listOf(Color(0xFF28D7D0), Color(0xFFFFB34F), Color(0xFFFF4E91), Color(0xFF8E6CFF), Color(0xFFB9F36A), Color(0xFF56A7FF), Color(0xFFFF6BCE), Color(0xFF64F0A7))
         val bases = when (mode) {
-            1 -> listOf(Color(0xFF091D4D), Color(0xFF087F9C), Color(0xFF9B38A7), Color(0xFFFFA64D))
-            2 -> listOf(Color(0xFF061C20), Color(0xFF0C625D), Color(0xFF8D315A), Color(0xFF251B52))
-            3 -> listOf(Color(0xFF111827), Color(0xFF334155), Color(0xFF0F766E), Color(0xFF7C3AED))
+            1 -> listOf(Color(0xFF061C3B), Color(0xFF00A6A6), Color(0xFF7D48C5), Color(0xFFB4F1D0))
+            2 -> listOf(Color(0xFF09051F), Color(0xFF341078), Color(0xFF00C2FF), Color(0xFFFF3F9B))
+            3 -> listOf(Color(0xFF3B1024), Color(0xFFB43F55), Color(0xFFFFA45B), Color(0xFFFFD6A5))
+            4 -> listOf(Color(0xFF4A164D), Color(0xFFEB5E9B), Color(0xFFFFB8D2), Color(0xFFFFD6A5))
+            5 -> listOf(Color(0xFF031C35), Color(0xFF075985), Color(0xFF0891B2), Color(0xFF67E8F9))
+            6 -> listOf(Color(0xFF091D4D), Color(0xFF087F9C), Color(0xFF9B38A7), Color(0xFFFFA64D))
+            7 -> listOf(Color(0xFF061C20), Color(0xFF0C625D), Color(0xFF8D315A), Color(0xFF251B52))
+            8 -> listOf(Color(0xFF111827), Color(0xFF334155), Color(0xFF0F766E), Color(0xFF7C3AED))
+            9 -> listOf(Color(0xFF251044), Color(0xFF2457A7), Color(0xFF11B7A4), Color(0xFFE7A33E))
             else -> listOf(Color(0xFF101A3A), Color(0xFF173F69), Color(0xFF1B746F), Color(0xFF9C4B72), Color(0xFF30265C))
         }
-        drawRect(Brush.linearGradient(bases, Offset(motion.x * w, motion.y * h), Offset((1f - motion.x) * w, (1f - motion.y) * h)))
+        if (photoMode) drawRect(Color.Black.copy(alpha = .22f))
+        else drawRect(Brush.linearGradient(bases, Offset(motion.x * w, motion.y * h), Offset((1f - motion.x) * w, (1f - motion.y) * h)))
         for (i in 0 until 84) {
             val x = (((i * 197 + 73) % 997) / 997f * w + (motion.x - .5f) * (i % 7 + 1) * 22f).mod(w)
             val y = (((i * 317 + 29) % 991) / 991f * h + (motion.y - .5f) * (i % 5 + 1) * 17f).mod(h)
@@ -261,11 +272,11 @@ private fun OpticalBackdrop(
             if (i % 3 == 0) drawCircle(color.copy(alpha = .9f), 2f + (i % 6), Offset(x, y))
         }
         when (mode) {
-            3 -> {
+            8 -> {
                 for (x in 0..(w / 17).toInt()) drawLine(Color.White.copy(alpha = .2f), Offset(x * 17f, 0f), Offset(x * 17f, h), 1f)
                 for (y in 0..(h / 17).toInt()) drawLine(Color.White.copy(alpha = .2f), Offset(0f, y * 17f), Offset(w, y * 17f), 1f)
             }
-            2 -> for (i in 0 until 70) {
+            7 -> for (i in 0 until 70) {
                 val x = i / 70f * w
                 val y = ((i * 47) % 97) / 97f * h
                 drawLine(palette[i % palette.size].copy(alpha = .52f), Offset(x, y), Offset((x + w * .18f).coerceAtMost(w), (y + h * .32f).coerceAtMost(h)), if (i % 5 == 0) 3f else 1f, cap = StrokeCap.Round)
