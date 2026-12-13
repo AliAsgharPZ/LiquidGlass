@@ -1,6 +1,15 @@
 package dev.aliasghar.liquidglass
 
 import android.os.Bundle
+
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -50,66 +59,85 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Playground() {
     var glassStyle by remember { mutableStateOf(GlassStyle.Regular) }
-    var corner by remember { mutableFloatStateOf(42f) }
+    var corner by remember { mutableFloatStateOf(56f) }
     var mode by remember { mutableIntStateOf(0) }
     var tintColor by remember { mutableStateOf(Color.White) }
     var profile by remember { mutableStateOf(GlassProfile.Measured) }
+    var photo by remember { mutableStateOf<ImageBitmap?>(null) }
+    var motion by remember { mutableStateOf(Offset(.5f, .5f)) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            photo = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            }.getOrNull()
+        }
+    }
 
-    Box(Modifier.fillMaxSize().background(Ground)) {
-        OpticalBackdrop(Modifier.fillMaxSize(), mode)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 34.dp), verticalArrangement = Arrangement.spacedBy(15.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Label("NATIVE OPTICAL WORKBENCH")
-                BasicText("Liquid Glass Lab", style = TextStyle(color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold))
-                BasicText("A live material editor. Every optical control updates the real glass surface.", style = TextStyle(color = Muted, fontSize = 13.sp, lineHeight = 19.sp))
-            }
-            Panel {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Label("LIVE PREVIEW / CENTER LENS")
-                        BasicText("LIVE", style = TextStyle(color = Color(0xFF83F0C1), fontSize = 10.sp, fontWeight = FontWeight.Bold))
-                    }
-                    Box(Modifier.fillMaxWidth().height(246.dp), contentAlignment = Alignment.Center) {
-                        Box(Modifier.fillMaxWidth(.96f).height(218.dp).glassEffect(Glass(glassStyle), RoundedCornerShape(corner.dp)).padding(18.dp), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                BasicText("OPTICAL DISTORTION", style = TextStyle(color = Ink.copy(alpha = .8f), fontSize = 10.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold))
-                                BasicText("Liquid", style = TextStyle(color = Ink, fontSize = 48.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp))
-                                BasicText("REFRACTION · DISPERSION · LIGHT", style = TextStyle(color = Ink.copy(alpha = .78f), fontSize = 9.sp, letterSpacing = 1.sp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { repeat(3) { Box(Modifier.size(32.dp).clip(CircleShape).background(swatches[(it + 1) * 2])) } }
-                            }
+    BoxWithConstraints(Modifier.fillMaxSize().background(Ground)) {
+        val pinnedHeight = maxHeight * .36f
+        Box(Modifier.fillMaxWidth().height(pinnedHeight).align(Alignment.TopCenter)) {
+            if (photo != null) Image(photo!!, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            OpticalBackdrop(Modifier.fillMaxSize(), mode, motion, onMotion = { motion = it }, photoMode = photo != null)
+            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    BasicText("LIQUID GLASS LAB", style = TextStyle(color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp))
+                    BasicText("LIVE · TOUCH TO DISTORT", style = TextStyle(color = Color(0xFF83F0C1), fontSize = 9.sp, fontWeight = FontWeight.Bold))
+                }
+                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth(.82f).fillMaxHeight(.94f).glassEffect(Glass(glassStyle), RoundedCornerShape(corner.dp)).padding(8.dp), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            BasicText("OPTICAL DISTORTION", style = TextStyle(color = Ink.copy(alpha = .8f), fontSize = 8.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold))
+                            BasicText("Liquid", style = TextStyle(color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp))
+                            BasicText("REFRACTION · DISPERSION · LIGHT", style = TextStyle(color = Ink.copy(alpha = .8f), fontSize = 7.sp, letterSpacing = .7.sp))
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Chip("Chaos", mode == 0, Modifier.weight(1f)) { mode = 0 }
-                        Chip("Spectrum", mode == 1, Modifier.weight(1f)) { mode = 1 }
-                        Chip("Grid", mode == 2, Modifier.weight(1f)) { mode = 2 }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Chip("Regular", glassStyle == GlassStyle.Regular, Modifier.weight(1f)) { glassStyle = GlassStyle.Regular; profile = glassStyle.profile }
+                    Chip("Clear", glassStyle == GlassStyle.Clear, Modifier.weight(1f)) { glassStyle = GlassStyle.Clear; profile = glassStyle.profile }
+                    Chip("Toolbar", false, Modifier.weight(1f)) { glassStyle = GlassStyle.toolbar(true); profile = glassStyle.profile }
+                    Chip("Photo", photo != null, Modifier.weight(1f)) { photoPicker.launch("image/*") }
+                    Chip("Reset", false, Modifier.weight(1f)) { photo = null; mode = 0 }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    swatches.forEach { color ->
+                        Box(Modifier.weight(1f).height(19.dp).clip(CircleShape)
+                            .background(color).clickable { tintColor = color; glassStyle = glassStyle.copy(tint = color.copy(alpha = glassStyle.tint.alpha)) })
                     }
+                    Chip("Chaos", mode == 0) { mode = 0 }
+                    Chip("Prism", mode == 1) { mode = 1 }
+                    Chip("Flow", mode == 2) { mode = 2 }
+                    Chip("Grid", mode == 3) { mode = 3 }
+                }
+            }
+        }
+        Column(
+            Modifier.fillMaxWidth().height(maxHeight - pinnedHeight).align(Alignment.BottomCenter)
+                .background(Color(0xF20A1020)).verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Panel {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Label("SHAPE & CORNER CHARACTER")
+                    SliderControl("Corner radius", corner, 0f, 120f, "dp") { corner = it }
+                    SliderControl("iPhone corner power", glassStyle.cornerPower, 1f, 16f, "x") { glassStyle = glassStyle.copy(cornerPower = it) }
+                    BasicText("Corner power changes the superellipse-like corner character. Radius stays independent.", style = TextStyle(color = Muted, fontSize = 10.sp, lineHeight = 14.sp))
+                    SliderControl("Bevel power", glassStyle.bevelPower, 1f, 8f, "x") { glassStyle = glassStyle.copy(bevelPower = it) }
+                    SliderControl("Bevel width", glassStyle.bevel.value, 0f, 16f, "dp") { glassStyle = glassStyle.copy(bevel = it.dp) }
                 }
             }
             Panel {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Label("MATERIAL & PROFILE")
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Chip("Regular", false, Modifier.weight(1f)) { glassStyle = GlassStyle.Regular; profile = glassStyle.profile }
-                        Chip("Clear", false, Modifier.weight(1f)) { glassStyle = GlassStyle.Clear; profile = glassStyle.profile }
-                        Chip("Toolbar", false, Modifier.weight(1f)) { glassStyle = GlassStyle.toolbar(true); profile = glassStyle.profile }
-                    }
+                    Label("MATERIAL PROFILE")
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         Chip("Measured", profile == GlassProfile.Measured, Modifier.weight(1f)) { profile = GlassProfile.Measured; glassStyle = glassStyle.copy(profile = profile) }
                         Chip("Legacy", profile == GlassProfile.Legacy, Modifier.weight(1f)) { profile = GlassProfile.Legacy; glassStyle = glassStyle.copy(profile = profile) }
                         Chip("Held", profile == GlassProfile.Held, Modifier.weight(1f)) { profile = GlassProfile.Held; glassStyle = glassStyle.copy(profile = profile) }
                         Chip("Lens", profile == GlassProfile.Lens, Modifier.weight(1f)) { profile = GlassProfile.Lens; glassStyle = glassStyle.copy(profile = profile) }
                     }
-                    Label("TINT COLOUR")
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        swatches.forEach { color ->
-                            Box(Modifier.weight(1f).height(27.dp).clip(CircleShape).background(color).clickable {
-                                tintColor = color; glassStyle = glassStyle.copy(tint = color.copy(alpha = glassStyle.tint.alpha))
-                            })
-                        }
-                    }
                     SliderControl("Tint opacity", glassStyle.tint.alpha, 0f, 1f, "0.00") { glassStyle = glassStyle.copy(tint = tintColor.copy(alpha = it)) }
-                    SliderControl("Corner radius", corner, 0f, 110f, "dp") { corner = it }
                 }
             }
             Panel {
@@ -132,9 +160,6 @@ private fun Playground() {
             Panel {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Label("BEVEL, RIM & LIGHT")
-                    SliderControl("Bevel width", glassStyle.bevel.value, 0f, 16f, "dp") { glassStyle = glassStyle.copy(bevel = it.dp) }
-                    SliderControl("Bevel power", glassStyle.bevelPower, 1f, 8f, "x") { glassStyle = glassStyle.copy(bevelPower = it) }
-                    SliderControl("Corner power", glassStyle.cornerPower, 1f, 8f, "x") { glassStyle = glassStyle.copy(cornerPower = it) }
                     SliderControl("Bevel peak", glassStyle.bevelPeak, 0f, 2f, "0.00") { glassStyle = glassStyle.copy(bevelPeak = it) }
                     SliderControl("Specular intensity", glassStyle.specular, 0f, 2f, "0.00") { glassStyle = glassStyle.copy(specular = it) }
                     SliderControl("Specular sharpness", glassStyle.specularPower, 1f, 24f, "x") { glassStyle = glassStyle.copy(specularPower = it) }
@@ -190,41 +215,72 @@ private fun Playground() {
             Panel {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Label("RESET")
-                    BasicText("Restore the original material and every default value.", style = TextStyle(color = Muted, fontSize = 12.sp))
-                    Chip("Reset all settings", true, Modifier.fillMaxWidth()) { glassStyle = GlassStyle.Regular; corner = 42f; profile = GlassProfile.Measured; tintColor = Color.White }
+                    Chip("Reset all settings", true, Modifier.fillMaxWidth()) { glassStyle = GlassStyle.Regular; corner = 56f; profile = GlassProfile.Measured; tintColor = Color.White; mode = 0; photo = null }
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
 
 @Composable
-private fun OpticalBackdrop(modifier: Modifier, mode: Int) {
-    Canvas(modifier) {
-        val w = size.width; val h = size.height
-        drawRect(Brush.linearGradient(listOf(Color(0xFF101A3A), Color(0xFF173F69), Color(0xFF1B746F), Color(0xFF9C4B72), Color(0xFF30265C)), Offset.Zero, Offset(w, h)))
-        val palette = listOf(Color(0xFF28D7D0), Color(0xFFFFB34F), Color(0xFFFF4E91), Color(0xFF8E6CFF), Color(0xFFB9F36A), Color(0xFF56A7FF))
-        for (i in 0 until 54) {
-            val x = ((i * 197 + 73) % 997) / 997f * w
-            val y = ((i * 317 + 29) % 991) / 991f * h
-            val r = (14 + (i * 23 % 92)).toFloat()
-            val c = palette[i % palette.size].copy(alpha = if (mode == 0) .28f else .17f)
-            drawCircle(Brush.radialGradient(listOf(c, c.copy(alpha = 0f)), Offset(x, y), r * 2.5f), r * 2.5f, Offset(x, y))
-            if (i % 3 == 0) drawCircle(c.copy(alpha = .8f), 2.5f + (i % 5), Offset(x, y))
+private fun OpticalBackdrop(
+    modifier: Modifier,
+    mode: Int,
+    motion: Offset,
+    onMotion: (Offset) -> Unit,
+    photoMode: Boolean
+) {
+    Canvas(modifier
+        .pointerInput(Unit) {
+            detectTapGestures { p -> onMotion(Offset((p.x / size.width).coerceIn(0f, 1f), (p.y / size.height).coerceIn(0f, 1f))) }
         }
-        if (mode == 2) {
-            for (x in 0..(w / 18).toInt()) drawLine(Color.White.copy(alpha = .18f), Offset(x * 18f, 0f), Offset(x * 18f, h), 1f)
-            for (y in 0..(h / 18).toInt()) drawLine(Color.White.copy(alpha = .18f), Offset(0f, y * 18f), Offset(w, y * 18f), 1f)
-        } else {
-            for (i in 0 until 38) {
-                val x = i / 38f * w
-                val ex = (x + (i % 5 - 2) * 45f).coerceIn(0f, w)
-                drawLine(palette[i % palette.size].copy(alpha = .58f), Offset(x, 0f), Offset(ex, h), if (i % 4 == 0) 3f else 1f, cap = StrokeCap.Round)
+        .pointerInput(Unit) {
+            detectDragGestures { change, _ ->
+                change.consume()
+                onMotion(Offset((change.position.x / size.width).coerceIn(0f, 1f), (change.position.y / size.height).coerceIn(0f, 1f)))
             }
         }
-        drawCircle(Color(0xFFFC5D9C).copy(alpha = .22f), w * .32f, Offset(w * .5f, h * .49f))
-        drawCircle(Color(0xFF48D8E9).copy(alpha = .16f), w * .22f, Offset(w * .48f, h * .52f))
+    ) {
+        val w = size.width
+        val h = size.height
+        val palette = listOf(Color(0xFF28D7D0), Color(0xFFFFB34F), Color(0xFFFF4E91), Color(0xFF8E6CFF), Color(0xFFB9F36A), Color(0xFF56A7FF), Color(0xFFFF6BCE), Color(0xFF64F0A7))
+        val bases = when (mode) {
+            1 -> listOf(Color(0xFF091D4D), Color(0xFF087F9C), Color(0xFF9B38A7), Color(0xFFFFA64D))
+            2 -> listOf(Color(0xFF061C20), Color(0xFF0C625D), Color(0xFF8D315A), Color(0xFF251B52))
+            3 -> listOf(Color(0xFF111827), Color(0xFF334155), Color(0xFF0F766E), Color(0xFF7C3AED))
+            else -> listOf(Color(0xFF101A3A), Color(0xFF173F69), Color(0xFF1B746F), Color(0xFF9C4B72), Color(0xFF30265C))
+        }
+        drawRect(Brush.linearGradient(bases, Offset(motion.x * w, motion.y * h), Offset((1f - motion.x) * w, (1f - motion.y) * h)))
+        for (i in 0 until 84) {
+            val x = (((i * 197 + 73) % 997) / 997f * w + (motion.x - .5f) * (i % 7 + 1) * 22f).mod(w)
+            val y = (((i * 317 + 29) % 991) / 991f * h + (motion.y - .5f) * (i % 5 + 1) * 17f).mod(h)
+            val r = (12 + (i * 23 % 110)).toFloat()
+            val color = palette[(i + mode * 2) % palette.size].copy(alpha = if (photoMode) .10f else if (mode == 0) .31f else .23f)
+            drawCircle(Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), Offset(x, y), r * 2.8f), r * 2.8f, Offset(x, y))
+            if (i % 3 == 0) drawCircle(color.copy(alpha = .9f), 2f + (i % 6), Offset(x, y))
+        }
+        when (mode) {
+            3 -> {
+                for (x in 0..(w / 17).toInt()) drawLine(Color.White.copy(alpha = .2f), Offset(x * 17f, 0f), Offset(x * 17f, h), 1f)
+                for (y in 0..(h / 17).toInt()) drawLine(Color.White.copy(alpha = .2f), Offset(0f, y * 17f), Offset(w, y * 17f), 1f)
+            }
+            2 -> for (i in 0 until 70) {
+                val x = i / 70f * w
+                val y = ((i * 47) % 97) / 97f * h
+                drawLine(palette[i % palette.size].copy(alpha = .52f), Offset(x, y), Offset((x + w * .18f).coerceAtMost(w), (y + h * .32f).coerceAtMost(h)), if (i % 5 == 0) 3f else 1f, cap = StrokeCap.Round)
+            }
+            else -> for (i in 0 until 46) {
+                val x = i / 46f * w
+                val endX = (x + (i % 5 - 2) * 54f + (motion.x - .5f) * 70f).coerceIn(0f, w)
+                drawLine(palette[i % palette.size].copy(alpha = .52f), Offset(x, 0f), Offset(endX, h), if (i % 4 == 0) 3f else 1f, cap = StrokeCap.Round)
+            }
+        }
+        val cx = motion.x * w
+        val cy = motion.y * h
+        drawCircle(Color(0xFFFF5C9B).copy(alpha = .26f), w * .28f, Offset(cx, cy))
+        drawCircle(Color(0xFF48D8E9).copy(alpha = .2f), w * .19f, Offset(cx + 18f, cy - 14f))
+        drawCircle(Color.White.copy(alpha = .16f), w * .07f, Offset(cx, cy))
     }
 }
 
