@@ -238,22 +238,30 @@ private fun OpticalBackdrop(
     onMotion: (Offset) -> Unit,
     photoMode: Boolean
 ) {
-    Canvas(modifier
-        .pointerInput(Unit) {
-            detectTapGestures { p -> onMotion(Offset((p.x / size.width).coerceIn(0f, 1f), (p.y / size.height).coerceIn(0f, 1f))) }
-        }
-        .pointerInput(Unit) {
-            detectDragGestures { change, _ ->
-                change.consume()
-                onMotion(Offset((change.position.x / size.width).coerceIn(0f, 1f), (change.position.y / size.height).coerceIn(0f, 1f)))
+    Canvas(
+        modifier
+            .pointerInput(Unit) {
+                detectTapGestures { p ->
+                    onMotion(Offset(
+                        (p.x / size.width).coerceIn(0f, 1f),
+                        (p.y / size.height).coerceIn(0f, 1f)
+                    ))
+                }
             }
-        }
+            .pointerInput(Unit) {
+                detectDragGestures { change, _ ->
+                    change.consume()
+                    onMotion(Offset(
+                        (change.position.x / size.width).coerceIn(0f, 1f),
+                        (change.position.y / size.height).coerceIn(0f, 1f)
+                    ))
+                }
+            }
     ) {
         val w = size.width
         val h = size.height
-        val palette = listOf(Color(0xFF28D7D0), Color(0xFFFFB34F), Color(0xFFFF4E91), Color(0xFF8E6CFF), Color(0xFFB9F36A), Color(0xFF56A7FF), Color(0xFFFF6BCE), Color(0xFF64F0A7))
-        val bases = when (mode) {
-            1 -> listOf(Color(0xFF061C3B), Color(0xFF00A6A6), Color(0xFF7D48C5), Color(0xFFB4F1D0))
+        val palette = when (mode) {
+            1 -> listOf(Color(0xFF062C55), Color(0xFF00A6A6), Color(0xFFB4F1D0), Color(0xFF7146B8))
             2 -> listOf(Color(0xFF09051F), Color(0xFF341078), Color(0xFF00C2FF), Color(0xFFFF3F9B))
             3 -> listOf(Color(0xFF3B1024), Color(0xFFB43F55), Color(0xFFFFA45B), Color(0xFFFFD6A5))
             4 -> listOf(Color(0xFF4A164D), Color(0xFFEB5E9B), Color(0xFFFFB8D2), Color(0xFFFFD6A5))
@@ -264,37 +272,109 @@ private fun OpticalBackdrop(
             9 -> listOf(Color(0xFF251044), Color(0xFF2457A7), Color(0xFF11B7A4), Color(0xFFE7A33E))
             else -> listOf(Color(0xFF101A3A), Color(0xFF173F69), Color(0xFF1B746F), Color(0xFF9C4B72), Color(0xFF30265C))
         }
-        if (photoMode) drawRect(Color.Black.copy(alpha = .22f))
-        else drawRect(Brush.linearGradient(bases, Offset(motion.x * w, motion.y * h), Offset((1f - motion.x) * w, (1f - motion.y) * h)))
-        for (i in 0 until 84) {
-            val x = (((i * 197 + 73) % 997) / 997f * w + (motion.x - .5f) * (i % 7 + 1) * 22f).mod(w)
-            val y = (((i * 317 + 29) % 991) / 991f * h + (motion.y - .5f) * (i % 5 + 1) * 17f).mod(h)
-            val r = (12 + (i * 23 % 110)).toFloat()
-            val color = palette[(i + mode * 2) % palette.size].copy(alpha = if (photoMode) .10f else if (mode == 0) .31f else .23f)
-            drawCircle(Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), Offset(x, y), r * 2.8f), r * 2.8f, Offset(x, y))
-            if (i % 3 == 0) drawCircle(color.copy(alpha = .9f), 2f + (i % 6), Offset(x, y))
+
+        if (photoMode) {
+            drawRect(Color.Black.copy(alpha = 0.035f))
+        } else {
+            drawRect(
+                Brush.linearGradient(
+                    colors = palette,
+                    start = Offset(motion.x * w * 0.35f, motion.y * h * 0.35f),
+                    end = Offset(w * (1f - motion.x * 0.35f), h * (1f - motion.y * 0.35f))
+                )
+            )
         }
-        when (mode) {
-            8 -> {
-                for (x in 0..(w / 17).toInt()) drawLine(Color.White.copy(alpha = .2f), Offset(x * 17f, 0f), Offset(x * 17f, h), 1f)
-                for (y in 0..(h / 17).toInt()) drawLine(Color.White.copy(alpha = .2f), Offset(0f, y * 17f), Offset(w, y * 17f), 1f)
-            }
-            7 -> for (i in 0 until 70) {
-                val x = i / 70f * w
-                val y = ((i * 47) % 97) / 97f * h
-                drawLine(palette[i % palette.size].copy(alpha = .52f), Offset(x, y), Offset((x + w * .18f).coerceAtMost(w), (y + h * .32f).coerceAtMost(h)), if (i % 5 == 0) 3f else 1f, cap = StrokeCap.Round)
-            }
-            else -> for (i in 0 until 46) {
-                val x = i / 46f * w
-                val endX = (x + (i % 5 - 2) * 54f + (motion.x - .5f) * 70f).coerceIn(0f, w)
-                drawLine(palette[i % palette.size].copy(alpha = .52f), Offset(x, 0f), Offset(endX, h), if (i % 4 == 0) 3f else 1f, cap = StrokeCap.Round)
+
+        val shiftX = (motion.x - 0.5f) * w * 0.055f
+        val shiftY = (motion.y - 0.5f) * h * 0.08f
+
+        // Hard-edged colour fields make refraction and magnification easy to see.
+        for (i in 0 until 18) {
+            val left = i * w / 18f + shiftX * (if (i % 2 == 0) 1f else -1f)
+            drawRect(
+                palette[i % palette.size].copy(alpha = if (photoMode) 0.06f else 0.42f),
+                topLeft = Offset(left, 0f),
+                size = androidx.compose.ui.geometry.Size(w / 18f + 1f, h)
+            )
+        }
+
+        // Fine alternating lines reveal the actual displacement field.
+        for (i in 0 until 26) {
+            val y = i * h / 26f + shiftY * (if (i % 2 == 0) 1f else -1f)
+            drawLine(
+                if (i % 2 == 0) Color.White.copy(alpha = 0.30f) else Color.Black.copy(alpha = 0.24f),
+                Offset(0f, y),
+                Offset(w, y),
+                if (i % 4 == 0) 2.2f else 0.8f
+            )
+        }
+
+        // A small calibration grid and checker patch provide crisp high-frequency detail.
+        val gridAlpha = if (photoMode) 0.08f else 0.19f
+        for (x in 0..(w / 18f).toInt()) {
+            val px = x * 18f
+            drawLine(Color.White.copy(alpha = gridAlpha), Offset(px, 0f), Offset(px, h), 0.7f)
+        }
+        for (y in 0..(h / 18f).toInt()) {
+            val py = y * 18f
+            drawLine(Color.White.copy(alpha = gridAlpha), Offset(0f, py), Offset(w, py), 0.7f)
+        }
+
+        val patch = androidx.compose.ui.geometry.Size(w * 0.19f, h * 0.32f)
+        val patchLeft = w * 0.04f + shiftX * 0.35f
+        val patchTop = h * 0.10f + shiftY * 0.25f
+        val cell = 7f
+        for (row in 0 until (patch.height / cell).toInt()) {
+            for (column in 0 until (patch.width / cell).toInt()) {
+                val light = (row + column) % 2 == 0
+                drawRect(
+                    if (light) Color.White.copy(alpha = 0.92f) else Color.Black.copy(alpha = 0.92f),
+                    topLeft = Offset(patchLeft + column * cell, patchTop + row * cell),
+                    size = androidx.compose.ui.geometry.Size(cell, cell)
+                )
             }
         }
+
+        // Distinct silhouettes: circles, bars and rounded geometry show lensing without blur.
+        drawCircle(
+            palette[1].copy(alpha = if (photoMode) 0.30f else 0.95f),
+            radius = h * 0.31f,
+            center = Offset(w * 0.72f - shiftX * 0.45f, h * 0.48f - shiftY * 0.35f)
+        )
+        drawCircle(
+            Color(0xFFFFD66B).copy(alpha = if (photoMode) 0.22f else 0.95f),
+            radius = h * 0.19f,
+            center = Offset(w * 0.80f - shiftX * 0.65f, h * 0.52f - shiftY * 0.5f)
+        )
+        drawCircle(
+            Color(0xFF10131F).copy(alpha = 0.88f),
+            radius = h * 0.105f,
+            center = Offset(w * 0.80f - shiftX * 0.65f, h * 0.52f - shiftY * 0.5f)
+        )
+        drawRoundRect(
+            Color(0xFFF4F7FF).copy(alpha = if (photoMode) 0.28f else 0.88f),
+            topLeft = Offset(w * 0.39f + shiftX * 0.3f, h * 0.13f + shiftY * 0.2f),
+            size = androidx.compose.ui.geometry.Size(w * 0.11f, h * 0.66f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f)
+        )
+        drawRoundRect(
+            Color(0xFF111827).copy(alpha = if (photoMode) 0.24f else 0.88f),
+            topLeft = Offset(w * 0.53f - shiftX * 0.25f, h * 0.20f - shiftY * 0.2f),
+            size = androidx.compose.ui.geometry.Size(w * 0.055f, h * 0.54f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f)
+        )
+
+        // A moving focal point changes the backdrop underneath the interactive material.
         val cx = motion.x * w
         val cy = motion.y * h
-        drawCircle(Color(0xFFFF5C9B).copy(alpha = .26f), w * .28f, Offset(cx, cy))
-        drawCircle(Color(0xFF48D8E9).copy(alpha = .2f), w * .19f, Offset(cx + 18f, cy - 14f))
-        drawCircle(Color.White.copy(alpha = .16f), w * .07f, Offset(cx, cy))
+        for (ring in 0..3) {
+            drawCircle(
+                Color.White.copy(alpha = if (photoMode) 0.05f else 0.24f - ring * 0.045f),
+                radius = h * (0.055f + ring * 0.035f),
+                center = Offset(cx, cy),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.2f + ring * 0.35f)
+            )
+        }
     }
 }
 
