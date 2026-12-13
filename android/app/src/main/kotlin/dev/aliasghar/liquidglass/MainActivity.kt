@@ -139,10 +139,27 @@ private fun Playground() {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Label("MATERIAL PROFILE")
                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Chip("Measured", profile == GlassProfile.Measured, Modifier.weight(1f)) { profile = GlassProfile.Measured; glassStyle = glassStyle.copy(profile = profile) }
-                        Chip("Legacy", profile == GlassProfile.Legacy, Modifier.weight(1f)) { profile = GlassProfile.Legacy; glassStyle = glassStyle.copy(profile = profile) }
-                        Chip("Held", profile == GlassProfile.Held, Modifier.weight(1f)) { profile = GlassProfile.Held; glassStyle = glassStyle.copy(profile = profile) }
-                        Chip("Lens", profile == GlassProfile.Lens, Modifier.weight(1f)) { profile = GlassProfile.Lens; glassStyle = glassStyle.copy(profile = profile) }
+                        Chip("Measured", profile == GlassProfile.Measured, Modifier.weight(1f)) {
+                            profile = GlassProfile.Measured
+                            glassStyle = GlassStyle.inApp(dark = true).copy(cornerPower = glassStyle.cornerPower)
+                        }
+                        Chip("Legacy", profile == GlassProfile.Legacy, Modifier.weight(1f)) {
+                            profile = GlassProfile.Legacy
+                            glassStyle = GlassStyle.Clear.copy(cornerPower = glassStyle.cornerPower)
+                        }
+                        Chip("Held", profile == GlassProfile.Held, Modifier.weight(1f)) {
+                            profile = GlassProfile.Held
+                            glassStyle = GlassStyle.inApp(dark = true).copy(
+                                profile = GlassProfile.Held,
+                                heldLens = 1f,
+                                heldMagnification = 0.20f,
+                                cornerPower = glassStyle.cornerPower
+                            )
+                        }
+                        Chip("Lens", profile == GlassProfile.Lens, Modifier.weight(1f)) {
+                            profile = GlassProfile.Lens
+                            glassStyle = GlassStyle.clearLens(1.35f).copy(cornerPower = glassStyle.cornerPower)
+                        }
                     }
                     SliderControl("Tint opacity", glassStyle.tint.alpha, 0f, 1f, "0.00") { glassStyle = glassStyle.copy(tint = tintColor.copy(alpha = it)) }
                 }
