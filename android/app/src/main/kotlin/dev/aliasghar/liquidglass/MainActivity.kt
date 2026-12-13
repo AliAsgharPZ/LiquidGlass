@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.BasicText
 import com.wexpa.liquidglass.Glass
 import com.wexpa.liquidglass.GlassProfile
+import com.wexpa.liquidglass.GlassInteraction
+import com.wexpa.liquidglass.GlassSquircleShape
 import com.wexpa.liquidglass.GlassStyle
 import com.wexpa.liquidglass.LiquidGlassTheme
 import com.wexpa.liquidglass.glassEffect
@@ -59,7 +61,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Playground() {
-    var glassStyle by remember { mutableStateOf(GlassStyle.Regular) }
+    var glassStyle by remember { mutableStateOf(GlassStyle.inApp(dark = true).copy(cornerPower = 4f)) }
     var corner by remember { mutableFloatStateOf(56f) }
     var mode by remember { mutableIntStateOf(0) }
     var tintColor by remember { mutableStateOf(Color.White) }
@@ -77,6 +79,7 @@ private fun Playground() {
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Ground)) {
         val pinnedHeight = maxHeight * (1f / 3f)
+        val glassShape = remember(corner, glassStyle.cornerPower) { GlassSquircleShape(corner.dp, glassStyle.cornerPower) }
         Box(Modifier.fillMaxWidth().height(pinnedHeight).align(Alignment.TopCenter)) {
             if (photo != null) Image(photo!!, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             OpticalBackdrop(Modifier.fillMaxSize(), mode, motion, onMotion = { motion = it }, photoMode = photo != null)
@@ -86,7 +89,7 @@ private fun Playground() {
                     BasicText("LIVE · TOUCH TO DISTORT", style = TextStyle(color = Color(0xFF83F0C1), fontSize = 9.sp, fontWeight = FontWeight.Bold))
                 }
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                    Box(Modifier.fillMaxWidth(.82f).fillMaxHeight(.94f).glassEffect(Glass(glassStyle), RoundedCornerShape(corner.dp)).padding(8.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth(.82f).fillMaxHeight(.94f) .glassEffect(Glass(glassStyle).interactive(response = GlassInteraction.Pullable), glassShape).padding(8.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             BasicText("OPTICAL DISTORTION", style = TextStyle(color = Ink.copy(alpha = .8f), fontSize = 8.sp, letterSpacing = 1.7.sp, fontWeight = FontWeight.Bold))
                             BasicText("Liquid", style = TextStyle(color = Ink, fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp))
@@ -95,9 +98,9 @@ private fun Playground() {
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Chip("Regular", glassStyle == GlassStyle.Regular, Modifier.weight(1f)) { glassStyle = GlassStyle.Regular; profile = glassStyle.profile }
-                    Chip("Clear", glassStyle == GlassStyle.Clear, Modifier.weight(1f)) { glassStyle = GlassStyle.Clear; profile = glassStyle.profile }
-                    Chip("Toolbar", false, Modifier.weight(1f)) { glassStyle = GlassStyle.toolbar(true); profile = glassStyle.profile }
+                    Chip("Regular", profile == GlassProfile.Measured, Modifier.weight(1f)) { glassStyle = GlassStyle.inApp(dark = true).copy(cornerPower = glassStyle.cornerPower); profile = glassStyle.profile }
+                    Chip("Clear", profile == GlassProfile.Legacy, Modifier.weight(1f)) { glassStyle = GlassStyle.Clear.copy(cornerPower = glassStyle.cornerPower); profile = glassStyle.profile }
+                    Chip("Toolbar", false, Modifier.weight(1f)) { glassStyle = GlassStyle.toolbar(true).copy(cornerPower = glassStyle.cornerPower); profile = glassStyle.profile }
                     Chip("Photo", photo != null, Modifier.weight(1f)) { photoPicker.launch("image/*") }
                     Chip("Reset", false, Modifier.weight(1f)) { photo = null; mode = 0 }
                 }
@@ -126,8 +129,8 @@ private fun Playground() {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Label("SHAPE & CORNER CHARACTER")
                     SliderControl("Corner radius", corner, 0f, 120f, "dp") { corner = it }
-                    SliderControl("iPhone corner power", glassStyle.cornerPower, 1f, 16f, "x") { glassStyle = glassStyle.copy(cornerPower = it) }
-                    BasicText("Corner power changes the superellipse-like corner character. Radius stays independent.", style = TextStyle(color = Muted, fontSize = 10.sp, lineHeight = 14.sp))
+                    SliderControl("iPhone corner power", glassStyle.cornerPower, 2f, 8f, "x") { glassStyle = glassStyle.copy(cornerPower = it) }
+                    BasicText("Corner power changes only the superellipse exponent; the matching clip uses the same exponent. Radius remains an independent dp value.", style = TextStyle(color = Muted, fontSize = 10.sp, lineHeight = 14.sp))
                     SliderControl("Bevel power", glassStyle.bevelPower, 1f, 8f, "x") { glassStyle = glassStyle.copy(bevelPower = it) }
                     SliderControl("Bevel width", glassStyle.bevel.value, 0f, 16f, "dp") { glassStyle = glassStyle.copy(bevel = it.dp) }
                 }
@@ -219,7 +222,7 @@ private fun Playground() {
             Panel {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Label("RESET")
-                    Chip("Reset all settings", true, Modifier.fillMaxWidth()) { glassStyle = GlassStyle.Regular; corner = 56f; profile = GlassProfile.Measured; tintColor = Color.White; mode = 0; photo = null }
+                    Chip("Reset all settings", true, Modifier.fillMaxWidth()) { glassStyle = GlassStyle.inApp(dark = true).copy(cornerPower = 4f); corner = 56f; profile = GlassProfile.Measured; tintColor = Color.White; mode = 0; photo = null }
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -297,7 +300,7 @@ private fun OpticalBackdrop(
 
 @Composable
 private fun Panel(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().glassEffect(Glass(GlassStyle.Regular), RoundedCornerShape(24.dp)).padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+    Column(Modifier.fillMaxWidth().glassEffect(Glass(GlassStyle.inApp(dark = true)), RoundedCornerShape(24.dp)).padding(17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
 @Composable
